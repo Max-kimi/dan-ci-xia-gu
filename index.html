@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>单词峡谷 · 北师大必修二（王者版）</title>
+<style>
+:root{
+  --bg1:#0d1321; --bg2:#12203d; --bg3:#1b2f52;
+  --purple:#c8aa6e; --purple2:#f0e6d2;
+  --pink:#e8455e; --gold:#f0c75e; --green:#2ee6a8; --red:#ff4655;
+  --blue:#3cc9e8; --ink:#e8e6d8; --sub:#8fa3c2;
+  --card:#101a30; --line:#2b3c5e;
+  --shadow:0 12px 32px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  background:linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+  background-attachment:fixed; color:var(--ink); min-height:100vh;
+  overflow-x:hidden; user-select:none; font-size:19px;
+}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(2px);opacity:.22;z-index:0;pointer-events:none}
+body::before{width:420px;height:420px;background:var(--pink);top:-120px;left:-120px;opacity:.12}
+body::after{width:520px;height:520px;background:var(--blue);bottom:-200px;right:-140px;opacity:.12}
+#app{position:relative;z-index:1;max-width:560px;margin:0 auto;min-height:100vh;padding:18px 16px 40px}
+.screen{display:none;animation:fade .35s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ---------- 通用组件 ---------- */
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:800;border-radius:16px;transition:.16s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:active{transform:scale(.95)}
+.btn-primary{background:linear-gradient(135deg,#b9892f,#8a6d33);color:#fff;padding:15px 24px;font-size:21px;box-shadow:0 8px 20px rgba(200,170,110,.4)}
+.btn-gold{background:linear-gradient(135deg,#f0c75e,#d9992e);color:#5d3a00;padding:15px 24px;font-size:21px;box-shadow:0 8px 20px rgba(240,199,94,.4)}
+.btn-ghost{background:rgba(255,255,255,.14);color:#fff;padding:13px 18px;font-size:18px;backdrop-filter:blur(8px)}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:8px 14px;font-size:16px;font-weight:700;backdrop-filter:blur(8px)}
+.icon-btn{width:42px;height:42px;border-radius:13px;border:none;background:rgba(255,255,255,.15);color:#fff;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.16s}
+.icon-btn:active{transform:scale(.9)}
+
+/* ---------- 启动页 ---------- */
+#splash{display:none;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;color:#fff}
+#splash.active{display:flex}
+.logo-badge{width:130px;height:130px;border-radius:36px;background:linear-gradient(135deg,#b9892f,#e8b35a);display:flex;align-items:center;justify-content:center;font-size:66px;box-shadow:0 20px 50px rgba(184,137,47,.5);animation:float 3s ease-in-out infinite;margin-bottom:26px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+#splash h1{font-size:46px;letter-spacing:3px;margin-bottom:8px;background:linear-gradient(180deg,#f7e6b8,#c8aa6e 55%,#9a7a3a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px rgba(200,170,110,.35))}
+#splash .sub{font-size:20px;opacity:.85;margin-bottom:44px}
+#splash .tap{font-size:18px;opacity:.7;animation:blink 1.6s infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- 顶部栏 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;color:#fff}
+.topbar .hello{font-size:15px;opacity:.8}
+.topbar .title{font-size:27px;font-weight:900;letter-spacing:.5px}
+.stat-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap}
+.stat{flex:1;min-width:0;background:rgba(255,255,255,.08);border:1px solid rgba(200,170,110,.3);border-radius:16px;padding:11px 8px;text-align:center;color:#fff;backdrop-filter:blur(10px)}
+.stat .v{font-size:26px;font-weight:900;line-height:1.1}
+.stat .k{font-size:13px;opacity:.8;margin-top:3px}
+.stat .v.gold{color:var(--gold)} .stat .v.pink{color:#ff9bb6} .stat .v.green{color:#6ee7b7}
+
+/* ---------- 卡片 ---------- */
+.panel{background:var(--card);border:1px solid rgba(200,170,110,.28);border-radius:22px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.panel h2{font-size:21px;margin-bottom:13px;display:flex;align-items:center;gap:8px}
+.section-title{color:#fff;font-size:18px;font-weight:800;margin:4px 2px 10px;display:flex;align-items:center;gap:7px;opacity:.95}
+
+/* 单元选择 */
+.unit-chips{display:flex;gap:9px;flex-wrap:wrap}
+.unit-chip{border:2px solid var(--line);background:#14213c;border-radius:14px;padding:11px 14px;cursor:pointer;font-size:16px;font-weight:700;color:var(--sub);transition:.16s;display:flex;flex-direction:column;gap:2px;min-width:92px}
+.unit-chip .u-name{font-size:13px;font-weight:600;opacity:.75}
+.unit-chip.on{border-color:var(--gold);background:linear-gradient(135deg,rgba(200,170,110,.22),rgba(200,170,110,.08));color:var(--gold);box-shadow:0 5px 14px rgba(200,170,110,.25)}
+.unit-chip:active{transform:scale(.96)}
+
+/* 模式卡片 */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.mode-card{border-radius:20px;padding:16px 14px;color:#fff;cursor:pointer;position:relative;overflow:hidden;transition:.18s;min-height:118px;display:flex;flex-direction:column;justify-content:space-between}
+.mode-card:active{transform:scale(.96)}
+.mode-card .mi{font-size:34px;line-height:1}
+.mode-card .mn{font-size:20px;font-weight:900;margin-top:6px}
+.mode-card .md{font-size:15px;opacity:.85;margin-top:3px;line-height:1.35}
+.mode-card .glow{position:absolute;width:100px;height:100px;border-radius:50%;background:rgba(255,255,255,.18);top:-30px;right:-30px}
+.m1{background:linear-gradient(135deg,#b9892f,#e0b15e)}
+.m2{background:linear-gradient(135deg,#b3283a,#e8455e)}
+.m3{background:linear-gradient(135deg,#0e8f7e,#2ee6a8)}
+.m4{background:linear-gradient(135deg,#1d4e89,#3cc9e8)}
+.m5{background:linear-gradient(135deg,#c2571b,#f0942e)}
+
+/* 底部小功能 */
+.mini-row{display:flex;gap:10px}
+.mini-card{flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(200,170,110,.3);border-radius:15px;padding:13px 10px;color:#fff;text-align:center;cursor:pointer;transition:.16s;backdrop-filter:blur(8px)}
+.mini-card:active{transform:scale(.95)}
+.mini-card .mi{font-size:22px}
+.mini-card .mn{font-size:16px;font-weight:700;margin-top:4px}
+
+/* ---------- 游戏 HUD ---------- */
+.hud{display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:12px;gap:8px}
+.hud-left,.hud-right{display:flex;align-items:center;gap:8px}
+.hearts{font-size:16px;letter-spacing:1px}
+.coin-badge{background:rgba(240,199,94,.15);border:1px solid rgba(240,199,94,.5);color:var(--gold);border-radius:999px;padding:5px 11px;font-weight:900;font-size:17px}
+.progress-track{height:12px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),#ff9e2c);border-radius:99px;transition:width .35s cubic-bezier(.2,.8,.2,1);width:0}
+.qtimer-track{width:100%;height:10px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden;margin-top:28px}
+.qtimer-fill{height:100%;width:100%;background:linear-gradient(90deg,#2ee6a8,#f0c75e,#ff4655);border-radius:99px}
+.achv-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.achv-card{background:#14213c;border:1px solid rgba(200,170,110,.28);border-radius:16px;padding:16px 12px;text-align:center}
+.achv-card .ai{font-size:34px}
+.achv-card .an{font-size:18px;font-weight:900;margin-top:6px;color:var(--ink)}
+.achv-card .ad{font-size:14px;color:var(--sub);margin-top:3px;line-height:1.4}
+.achv-card.lock{opacity:.45;filter:grayscale(1)}
+.combo-flash{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);font-size:52px;font-weight:900;color:var(--gold);text-shadow:0 4px 20px rgba(0,0,0,.3);z-index:50;pointer-events:none;opacity:0}
+.combo-flash.show{animation:comboPop .7s ease}
+@keyframes comboPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}70%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.9)}}
+
+.quiz-card{background:var(--card);border:1px solid rgba(200,170,110,.28);border-radius:24px;padding:26px 20px;box-shadow:var(--shadow);min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
+.q-badge{position:absolute;top:14px;left:16px;font-size:15px;color:var(--sub);font-weight:700}
+.q-word{font-size:48px;font-weight:900;color:var(--ink);word-break:break-word;line-height:1.2}
+.q-phonetic{font-size:22px;color:var(--purple);margin-top:6px;font-family:Arial,sans-serif}
+.q-pos{display:inline-block;background:rgba(200,170,110,.16);color:var(--gold);border-radius:8px;padding:5px 12px;font-size:17px;font-weight:800;margin-top:10px}
+.q-hint{font-size:18px;color:var(--sub);margin-top:14px}
+.speak-btn{margin-top:14px;width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,var(--blue),#2278c8);color:#fff;font-size:23px;cursor:pointer;box-shadow:0 6px 16px rgba(60,201,232,.4)}
+.speak-btn:active{transform:scale(.9)}
+
+.options{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.opt{background:#152442;border:2px solid var(--line);border-radius:15px;padding:17px 16px;font-size:22px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;transition:.15s;display:flex;align-items:center;gap:11px}
+.opt .idx{width:32px;height:32px;flex:none;border-radius:9px;background:rgba(200,170,110,.18);color:var(--gold);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}
+.opt:active{transform:scale(.98)}
+.opt.right{background:rgba(46,230,168,.14);border-color:var(--green);color:#3fe6ab;animation:pulseG .4s}
+.opt.right .idx{background:var(--green);color:#fff}
+.opt.wrong{background:rgba(255,70,85,.14);border-color:var(--red);color:#ff6b78;animation:shake .4s}
+.opt.wrong .idx{background:var(--red);color:#fff}
+.opt.dim{opacity:.5}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes pulseG{0%{transform:scale(1)}50%{transform:scale(1.03)}100%{transform:scale(1)}}
+
+.feedback{margin-top:14px;min-height:26px;font-size:20px;font-weight:800}
+.feedback.ok{color:var(--green)} .feedback.no{color:var(--red)}
+.next-wrap{margin-top:14px;text-align:center}
+/* 单词详情（例句/考点/词族） */
+.w-detail{margin-top:12px;text-align:left;width:100%}
+.wd-ex{background:rgba(200,170,110,.1);color:var(--ink);border-left:3px solid var(--gold);border-radius:9px;padding:11px 13px;font-size:19px;line-height:1.55}
+.wd-excn{color:var(--sub);font-size:17px;margin-top:3px}
+.wd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wd-chip{background:rgba(240,199,94,.14);color:#e9c879;border-radius:8px;padding:6px 11px;font-size:15px;line-height:1.4}
+.wd-chip:nth-child(2){background:rgba(46,230,168,.13);color:#4fe0b0}
+.wd-chip:nth-child(3){background:rgba(60,201,232,.13);color:#5fd6ea}
+
+/* 拼写 */
+.letter-slots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0;min-height:52px}
+.slot{width:44px;height:58px;border-bottom:3px solid var(--purple);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;color:var(--purple)}
+.slot.filled{border-color:var(--green)}
+.letter-bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.letter{width:50px;height:56px;border-radius:11px;background:linear-gradient(135deg,#b9892f,#e0b15e);color:#fff;font-size:27px;font-weight:900;cursor:pointer;box-shadow:0 4px 10px rgba(200,170,110,.35);transition:.12s;display:flex;align-items:center;justify-content:center}
+.letter:active{transform:translateY(3px)}
+.letter.used{opacity:.25;pointer-events:none;transform:translateY(3px)}
+.tool-row{display:flex;gap:10px;margin-top:18px;justify-content:center}
+
+/* 听音 */
+.listen-orb{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,var(--blue),#2278c8);color:#fff;display:flex;align-items:center;justify-content:center;font-size:48px;cursor:pointer;margin:8px auto 4px;box-shadow:0 10px 30px rgba(60,201,232,.45);animation:orbPulse 2s infinite}
+@keyframes orbPulse{0%,100%{box-shadow:0 10px 30px rgba(60,201,232,.45)}50%{box-shadow:0 10px 46px rgba(60,201,232,.7)}}
+.listen-orb:active{transform:scale(.92)}
+
+/* 翻卡 */
+.flip-scene{perspective:1000px;width:100%;height:460px;margin:6px 0}
+.flip-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px;box-shadow:var(--shadow);overflow-y:auto}
+.flip-front{background:linear-gradient(135deg,#1d4e89,#2f7bd0);color:#fff}
+.flip-back{background:linear-gradient(135deg,#b3283a,#e8455e);color:#fff;transform:rotateY(180deg)}
+.flip-front .w{font-size:46px;font-weight:900;word-break:break-word}
+.flip-front .p{font-size:22px;margin-top:8px;opacity:.9;font-family:Arial}
+.flip-back .m{font-size:32px;font-weight:900;line-height:1.4}
+.flip-back .w-detail{margin-top:10px}
+.flip-back .wd-ex{background:rgba(255,255,255,.25);border-left-color:#fff;color:#fff;font-size:15px;padding:9px 11px}
+.flip-back .wd-excn{color:rgba(255,255,255,.85)}
+.flip-back .wd-chip{background:rgba(255,255,255,.22);color:#fff}
+.flip-tip{font-size:16px;opacity:.75;margin-top:14px}
+.know-row{display:flex;gap:12px;margin-top:16px}
+.know-row .btn{flex:1;font-size:19px;padding:13px 8px}
+.btn-no{background:#152442;color:var(--red);border:2px solid #5e2a35}
+.btn-yes{background:linear-gradient(135deg,#1eb98a,#2ee6a8);color:#fff}
+
+/* 配对 */
+.match-wrap{display:flex;gap:12px;margin-top:6px}
+.match-col{flex:1;display:flex;flex-direction:column;gap:8px}
+.match-item{background:#152442;border:2px solid var(--line);border-radius:13px;padding:14px 8px;font-size:19px;font-weight:700;text-align:center;cursor:pointer;transition:.15s;min-height:58px;display:flex;align-items:center;justify-content:center;word-break:break-word;line-height:1.3}
+.match-item:active{transform:scale(.97)}
+.match-item.sel{border-color:var(--gold);background:rgba(200,170,110,.16);color:var(--gold);box-shadow:0 5px 14px rgba(200,170,110,.25)}
+.match-item.gone{opacity:.18;pointer-events:none}
+.match-item.bad{animation:shake .4s;border-color:var(--red)}
+.match-head{font-size:13px;color:#fff;opacity:.8;text-align:center;margin-bottom:7px;font-weight:700}
+
+/* ---------- 结算 ---------- */
+.result-card{background:var(--card);border:1px solid rgba(200,170,110,.3);border-radius:26px;padding:28px 20px;text-align:center;box-shadow:var(--shadow)}
+.result-emoji{font-size:60px;animation:float 2.5s ease-in-out infinite}
+.result-card h2{font-size:33px;margin:10px 0 4px}
+.result-card .rtip{color:var(--sub);font-size:18px;margin-bottom:18px}
+.stars{font-size:46px;letter-spacing:6px;margin-bottom:8px}
+.star-on{display:inline-block;animation:starPop .5s backwards}
+@keyframes starPop{0%{transform:scale(0) rotate(-90deg);opacity:0}60%{transform:scale(1.3) rotate(10deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+.result-stats{display:flex;gap:10px;margin:18px 0}
+.result-stats .rs{flex:1;background:#152442;border-radius:14px;padding:12px 6px}
+.result-stats .rs .v{font-size:29px;font-weight:900;color:var(--purple)}
+.result-stats .rs .k{font-size:14px;color:var(--sub);margin-top:2px}
+.review-list{text-align:left;max-height:210px;overflow-y:auto;margin:8px 0 18px}
+.review-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:12px;background:#14213c;margin-bottom:7px}
+.review-item .rw{font-weight:800;color:var(--ink);font-size:19px}
+.review-item .rm{color:var(--sub);font-size:17px;flex:1}
+.review-item .spk{border:none;background:rgba(200,170,110,.16);color:var(--purple);border-radius:9px;width:30px;height:30px;cursor:pointer;font-size:14px}
+.result-btns{display:flex;gap:10px}
+
+/* ---------- 词库 / 错题本 ---------- */
+.list-top{display:flex;align-items:center;gap:10px;color:#fff;margin-bottom:14px}
+.list-top input{flex:1;border:none;border-radius:13px;padding:13px 15px;font-size:18px;font-family:inherit;outline:none;background:rgba(13,22,42,.92);color:var(--ink)}
+.word-row{background:#14213c;border-radius:14px;padding:12px 14px;margin-bottom:9px;display:flex;align-items:center;gap:11px;box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.word-row .info{flex:1;min-width:0}
+.word-row .w{font-weight:900;font-size:23px;color:var(--ink)}
+.word-row .m{font-size:18px;color:var(--sub);margin-top:2px}
+.word-row .p{font-size:16px;color:var(--purple);font-family:Arial}
+.word-row .act{border:none;background:rgba(200,170,110,.16);color:var(--purple);border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:15px;flex:none}
+.word-row .act.fav{background:rgba(232,69,94,.16);color:var(--pink)}
+.word-row .u-tag{font-size:12px;color:#fff;background:var(--purple);border-radius:6px;padding:2px 6px;font-weight:700;flex:none}
+.word-row .info .w{cursor:pointer}
+.wd-more{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.wd-more.open{display:block}
+.wd-more .w-detail{margin-top:0}
+.empty{text-align:center;color:var(--sub);padding:40px 10px;font-size:18px;line-height:1.8}
+.empty .e{font-size:48px;display:block;margin-bottom:10px}
+
+/* toast */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(6,12,26,.95);border:1px solid rgba(200,170,110,.4);color:#fff;padding:11px 20px;border-radius:99px;font-size:13px;font-weight:700;z-index:99;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-6px)}
+.confetti{position:fixed;top:-20px;width:10px;height:14px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+/* ---------- 投影模式 ---------- */
+#proj{position:fixed;inset:0;z-index:300;background:linear-gradient(160deg,#0a1122,#14243f 55%,#0a1122);display:none;flex-direction:column;color:#fff;user-select:none}
+#proj.open{display:flex}
+.proj-top{display:flex;align-items:center;gap:12px;padding:14px 18px}
+.proj-top .pp{flex:1;text-align:center;font-size:19px;font-weight:800;opacity:.85}
+.proj-btn{border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:13px;padding:11px 17px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;transition:.15s}
+.proj-btn:active{transform:scale(.94)}
+.proj-unit{text-align:center;font-size:clamp(15px,3.6vw,23px);opacity:.6;font-weight:700;letter-spacing:1px;margin-top:-6px}
+.proj-stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;overflow-y:auto}
+.proj-stage>div{max-width:100%}
+.proj-pos{display:inline-block;background:rgba(255,255,255,.16);border-radius:12px;padding:6px 22px;font-size:clamp(17px,4vw,26px);font-weight:800}
+.proj-zh{font-size:clamp(52px,13vw,110px);font-weight:900;line-height:1.15;word-break:break-word;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.proj-en{font-weight:900;line-height:1.12;word-break:break-word;color:var(--gold);text-shadow:0 6px 30px rgba(0,0,0,.35)}
+.proj-ph{font-size:clamp(20px,5vw,34px);color:#8fb4e8;font-family:Arial;font-weight:600}
+.proj-zh2{font-size:clamp(26px,6.5vw,48px);font-weight:800;opacity:.92}
+.proj-tip{font-size:clamp(15px,3.8vw,22px);opacity:.55;margin-top:12px}
+.proj-bar{display:flex;gap:12px;padding:14px 18px calc(16px + env(safe-area-inset-bottom))}
+.proj-bar .proj-btn{flex:1;padding:17px 8px;font-size:clamp(17px,4.2vw,22px)}
+.proj-bar .pb-gold{background:linear-gradient(135deg,#f0c75e,#d9992e);color:#5d3a00;flex:1.3}
+.proj-anim{animation:projIn .28s ease}
+@keyframes projIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="combo-flash" id="comboFlash"></div>
+<div class="toast" id="toast"></div>
+<div id="app">
+
+  <!-- 启动页 -->
+  <section id="splash" class="screen active">
+    <div class="logo-badge" onclick="eggTap('logo')" style="cursor:pointer">⚔️</div>
+    <h1>单词峡谷</h1>
+    <div class="sub">北师大版高中英语 · 必修第二册 · 王者荣耀版</div>
+    <button class="btn btn-primary" style="padding:15px 40px;font-size:18px" onclick="enterGame()">进入峡谷 ⚔️</button>
+    <div class="tap" style="margin-top:26px">全册 310 词 · 排位背词 · 敌军还有30秒到达战场！</div>
+  </section>
+
+  <!-- 主菜单 -->
+  <section id="home" class="screen">
+    <div class="topbar">
+      <div><div class="hello">欢迎回来，召唤师 👋</div><div class="title" onclick="eggTap('logo')" style="cursor:pointer">单词峡谷</div></div>
+      <button class="icon-btn" onclick="openList('library')">📖</button>
+    </div>
+    <div class="stat-row">
+      <div class="stat" onclick="eggTap('rank')" style="cursor:pointer"><div class="v" id="hLevel">🥉青铜</div><div class="k">段位</div></div>
+      <div class="stat"><div class="v gold" id="hCoins">0</div><div class="k">金币 💰</div></div>
+      <div class="stat"><div class="v pink" id="hMastered">0</div><div class="k">已推塔 ⚔️</div></div>
+      <div class="stat"><div class="v green" id="hStreak">0</div><div class="k">连续签到</div></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin:-8px 0 18px">
+      <div style="flex:1;height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden"><div id="rankBar" style="height:100%;width:0;background:linear-gradient(90deg,var(--gold),#ff9e2c);border-radius:99px;transition:width .4s"></div></div>
+      <div id="rankNext" style="font-size:13px;color:var(--sub);white-space:nowrap"></div>
+    </div>
+    <div class="panel">
+      <h2>🗺️ 选择作战地图</h2>
+      <div class="unit-chips" id="unitChips"></div>
+    </div>
+    <div class="section-title">⚔️ 选择对战模式</div>
+    <div class="mode-grid">
+      <div class="mode-card m1" onclick="startGame('quiz')"><div class="glow"></div><div class="mi">🗡️</div><div><div class="mn">排位速答</div><div class="md">看中文选英文，推塔拿一血</div></div></div>
+      <div class="mode-card m2" onclick="startGame('spell')"><div class="glow"></div><div class="mi">🔮</div><div><div class="mn">技能连招</div><div class="md">按顺序拼写释放技能</div></div></div>
+      <div class="mode-card m3" onclick="startGame('listen')"><div class="glow"></div><div class="mi">👂</div><div><div class="mn">峡谷之声</div><div class="md">听音辨词，耳听八方</div></div></div>
+      <div class="mode-card m4" onclick="startGame('flip')"><div class="glow"></div><div class="mi">🛡️</div><div><div class="mn">铭文装配</div><div class="md">翻牌配铭文，牢记词条</div></div></div>
+      <div class="mode-card m5" onclick="startGame('match')"><div class="glow"></div><div class="mi">⚡</div><div><div class="mn">5v5 会战</div><div class="md">限时英汉连连看</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#4c1d95,#8b5cf6)" onclick="startGame('endless')"><div class="glow"></div><div class="mi">🌊</div><div><div class="mn">无尽守塔</div><div class="md">打到命尽为止，波次越高越难</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#b45309,#f59e0b)" onclick="startGame('speed')"><div class="glow"></div><div class="mi">⏱️</div><div><div class="mn">极速排位</div><div class="md">8 秒一题，答得越快赚得越多</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#0f766e,#14b8a6)" onclick="startDaily()"><div class="glow"></div><div class="mi">🌅</div><div><div class="mn">每日一战</div><div class="md">每天固定 10 词 · <span id="dailyState">奖励 50 金币</span></div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#9d174d,#ec4899)" onclick="startGame('pk')"><div class="glow"></div><div class="mi">👥</div><div><div class="mn">双人对战</div><div class="md">轮流答题，10 题定胜负</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#065f46,#10b981)" onclick="openLevels()"><div class="glow"></div><div class="mi">🗺️</div><div><div class="mn">闯关地图</div><div class="md">一关 10 词，通关解锁下一关</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#7c2d12,#ea580c)" onclick="startGame('cloze')"><div class="glow"></div><div class="mi">📝</div><div><div class="mn">例句完形</div><div class="md">把词填回课本例句里</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#155e75,#0891b2)" onclick="startGame('reverse')"><div class="glow"></div><div class="mi">🔄</div><div><div class="mn">反向速答</div><div class="md">看英文选中文，反着练</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#713f12,#ca8a04)" onclick="startGame('dict')"><div class="glow"></div><div class="mi">✍️</div><div><div class="mn">听写挑战</div><div class="md">听发音，亲手把词打出来</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#f43f5e,#fb7185)" onclick="openList('wrong')"><div class="glow"></div><div class="mi">💀</div><div><div class="mn">战损复盘</div><div class="md" id="wrongCount">暂无战损记录</div></div></div>
+      <div class="mode-card" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)" onclick="openProj()"><div class="glow"></div><div class="mi">📢</div><div><div class="mn">峡谷大屏</div><div class="md">课堂大字带读 · 独占全屏</div></div></div>
+    </div>
+    <div class="mini-row" style="margin-top:14px">
+      <div class="mini-card" onclick="openList('library')"><div class="mi">📖</div><div class="mn">全部词库</div></div>
+      <div class="mini-card" onclick="resetProgress()"><div class="mi">🔄</div><div class="mn">重置进度</div></div>
+      <div class="mini-card" onclick="openCustom()"><div class="mi">✏️</div><div class="mn">自定义词表</div></div>
+    </div>
+    <div class="mini-row" style="margin-top:10px">
+      <div class="mini-card" onclick="exportSave()"><div class="mi">📤</div><div class="mn">导出进度</div></div>
+      <div class="mini-card" onclick="importSave()"><div class="mi">📥</div><div class="mn">导入进度</div></div>
+    </div>
+    <div class="mini-row" style="margin-top:10px">
+      <div class="mini-card" onclick="openAchv()"><div class="mi">🏆</div><div class="mn">成就墙</div></div>
+      <div class="mini-card" onclick="openShop()"><div class="mi">🛒</div><div class="mn">金币商店</div></div>
+      <div class="mini-card" onclick="openStats()"><div class="mi">📊</div><div class="mn">我的战绩</div></div>
+    </div>
+  </section>
+
+  <!-- 游戏通用页 -->
+  <section id="game" class="screen">
+    <div class="hud">
+      <div class="hud-left">
+        <button class="icon-btn" onclick="quitGame()">←</button>
+        <div><div class="hearts" id="hearts">❤️❤️❤️</div></div>
+      </div>
+      <div class="hud-right">
+        <div class="coin-badge">💰 <span id="gCoins">0</span></div>
+        <div class="pill" id="gCombo">🔥 0</div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="gProgress"></div></div>
+    <div id="gameBody"></div>
+  </section>
+
+  <!-- 结算页 -->
+  <section id="result" class="screen">
+    <div class="result-card">
+      <div class="result-emoji" id="rEmoji">🎉</div>
+      <h2 id="rTitle">挑战完成！</h2>
+      <div class="rtip" id="rTip">做得不错，继续保持！</div>
+      <div class="stars" id="rStars"></div>
+      <div class="result-stats">
+        <div class="rs"><div class="v" id="rScore">0</div><div class="k">得分</div></div>
+        <div class="rs"><div class="v" id="rAcc">0%</div><div class="k">正确率</div></div>
+        <div class="rs"><div class="v" id="rCombo">0</div><div class="k">最大连击</div></div>
+      </div>
+      <div class="review-list" id="rReview"></div>
+      <div class="result-btns">
+        <button class="btn btn-ghost" style="flex:1;color:var(--gold);background:rgba(200,170,110,.16)" onclick="quitGame()">返回主页</button>
+        <button class="btn btn-primary" style="flex:1" onclick="startGame(state.mode)">再来一局</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 词库 / 错题页 -->
+  <section id="library" class="screen">
+    <div class="list-top">
+      <button class="icon-btn" onclick="quitGame()">←</button>
+      <div style="font-weight:900;font-size:17px;flex:1" id="listTitle">全部词库</div>
+      <button class="btn btn-gold" id="wrongPracticeBtn" style="display:none;padding:9px 16px;font-size:16px" onclick="startWrongGame()">⚔️ 错题重练</button>
+    </div>
+    <div class="list-top" style="margin-bottom:12px">
+      <input id="searchInput" placeholder="🔍 搜索单词或释义…" oninput="renderWordList()">
+    </div>
+    <div id="wordList"></div>
+  </section>
+
+  <!-- 自定义词表 -->
+  <section id="custom" class="screen">
+    <div class="list-top">
+      <button class="icon-btn" onclick="quitGame()">←</button>
+      <div style="font-weight:900;font-size:17px">✏️ 自定义词表</div>
+    </div>
+    <div class="panel">
+      <h2>📥 导入单词</h2>
+      <div style="font-size:15px;color:var(--sub);line-height:1.6;margin-bottom:10px">一行一个词，格式：单词=释义（也支持冒号、制表符）。导入后会出现「Unit 7 · 自定义词表」单元，所有模式都能练。</div>
+      <textarea id="customInput" rows="7" placeholder="apple=苹果&#10;brave=勇敢的&#10;journey=旅行" style="width:100%;border:2px solid var(--line);border-radius:13px;padding:12px 14px;font-size:17px;font-family:inherit;outline:none;background:rgba(13,22,42,.92);color:var(--ink);resize:vertical"></textarea>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button class="btn btn-primary" style="flex:1" onclick="importCustom()">导入</button>
+        <button class="btn btn-ghost" style="flex:1;color:#ff6b78" onclick="clearCustom()">清空自定义</button>
+      </div>
+      <div style="margin-top:12px;font-size:16px;color:var(--sub)">当前自定义单词：<span id="customCount" style="color:var(--gold);font-weight:900">0</span> 个</div>
+    </div>
+    <div id="customList"></div>
+  </section>
+
+  <!-- 闯关地图 -->
+  <section id="levels" class="screen">
+    <div class="list-top">
+      <button class="icon-btn" onclick="quitGame()">←</button>
+      <div style="font-weight:900;font-size:17px">🗺️ 闯关地图</div>
+    </div>
+    <div id="levelList"></div>
+  </section>
+
+  <!-- 我的战绩 -->
+  <section id="stats" class="screen">
+    <div class="list-top">
+      <button class="icon-btn" onclick="quitGame()">←</button>
+      <div style="font-weight:900;font-size:17px">📊 我的战绩</div>
+    </div>
+    <div id="statsList"></div>
+  </section>
+
+  <!-- 成就墙 -->
+  <section id="achv" class="screen">
+    <div class="list-top">
+      <button class="icon-btn" onclick="quitGame()">←</button>
+      <div style="font-weight:900;font-size:17px">🏆 成就墙</div>
+    </div>
+    <div class="achv-grid" id="achvGrid"></div>
+  </section>
+
+  <!-- 金币商店 -->
+  <section id="shop" class="screen">
+    <div class="list-top">
+      <button class="icon-btn" onclick="quitGame()">←</button>
+      <div style="font-weight:900;font-size:17px;flex:1">🛒 金币商店</div>
+      <div class="coin-badge">💰 <span id="shopCoins">0</span></div>
+    </div>
+    <div id="shopList"></div>
+  </section>
+
+</div>
+
+<!-- 投影模式（课堂大字带读） -->
+<section id="proj">
+  <div class="proj-top">
+    <button class="proj-btn" onclick="closeProj()">✕ 退出</button>
+    <div class="pp" id="projProg"></div>
+    <button class="proj-btn" onclick="projFull()">⛶ 全屏</button>
+  </div>
+  <div class="proj-unit" id="projUnit"></div>
+  <div class="proj-stage" id="projStage" onclick="projTap()"></div>
+  <div class="proj-bar">
+    <button class="proj-btn" onclick="projNav(-1)">◀ 上一个</button>
+    <button class="proj-btn pb-gold" onclick="projSpeak()">🔊 发音</button>
+    <button class="proj-btn" onclick="projNav(1)">下一个 ▶</button>
+  </div>
+</section>
+
+<script>
+/* =================== 词库数据 =================== */
+/* 格式: [英文, 音标, 词性, 中文]  —— 北师大版(2019)必修第二册 */
+const UNITS = {
+  4:{name:"Information Technology",cn:"信息技术",icon:"💻",words:[
+    ["app","/æp/","n.","应用程序","application n.应用程序；app 是 application 的缩略形式","","I use a vocabulary app for twenty minutes every evening.","我每天晚上用单词软件二十分钟。","download an app 下载应用程序；a mobile app 手机应用；a free app 免费应用；open the app 打开应用",""],["enable","/ɪˈneɪbəl/","vt.","使可能，使发生","able adj.能够的；disabled adj.有残疾的；enable 后接不定式，不接动名词","","The new app enables students to practise speaking anywhere.","这款新应用让学生随处练习口语。","enable sb to do sth 使某人能够做某事；enable access 使能够访问；enable students to learn 使学生能够学习",""],["convenience","/kənˈviːniəns/","n.","方便，便利","convenient adj.方便的；inconvenience n.不便；主语不能是人，常用 It is convenient for sb to do","","Mobile payment brings great convenience to our daily life.","移动支付给我们的日常生活带来极大便利。","for convenience 为了方便；at your convenience 在你方便的时候；the convenience of sth ……的便利；a convenience store 便利店",""],
+    ["effect","/ɪˈfekt/","n.","效应；影响","effective adj.有效的；effectively adv.有效地；affect v.影响（动词）","","Too much screen time has a bad effect on children's eyes.","过长的屏幕时间对孩子的眼睛有不良影响。","have an effect on 对……有影响；side effect 副作用；in effect 实际上；bring sth into effect 使生效",""],["impact","/ˈɪmpækt/","n.","影响；作用","辨析：impact 比 effect 语气强，强调“冲击、重大影响”；impact 也可作动词","","The Internet has a huge impact on the way we learn.","互联网对我们的学习方式有巨大影响。","have an impact on 对……有影响；a great impact 巨大影响；the impact of sth ……的影响；environmental impact 环境影响",""],["self-focused","","adj.","以自我为中心的；关注自我的","构词：self + focused；相关表达：self-centred adj.自我中心的；selfless adj.无私的","","Social media can make young people more self-focused.","社交媒体会让年轻人更加以自我为中心。","self-focused teenagers 以自我为中心的青少年；a self-focused attitude 自我中心的态度；become self-focused 变得只顾自己",""],
+    ["addicted","/əˈdɪktɪd/","adj.","对……着迷的；沉迷的","addict n.沉迷者 v.使成瘾；addiction n.瘾；addictive adj.使人上瘾的","","He is addicted to short videos and cannot stop watching.","他沉迷短视频，停不下来。","be addicted to 沉迷于；get addicted to 上瘾；an addicted user 上瘾的用户；a games addict 游戏迷",""],["be addicted to","","","沉迷","注意：to 为介词，后接名词或动名词；be addicted to doing sth","","Many teenagers are addicted to their phones at night.","许多青少年晚上沉迷手机。","be addicted to games 沉迷游戏；be addicted to the Internet 沉迷网络；become addicted to sth 对……上瘾",""],["indeed","/ɪnˈdiːd/","adv.","确实；当然","辨析：indeed 用于加强语气，常置于句末或very之后；really 更口语","","The app is indeed useful for learning new words.","这款应用对学新词确实有用。","indeed 确实；very ... indeed 确实很……；yes, indeed 是的，的确；a friend indeed 真正的朋友",""],
+    ["download","/ˈdaʊnləʊd/","vt.","下载","upload v.上传；download 也可作名词“下载的文件”","","You can download the listening materials from the school website.","你可以从学校网站下载听力材料。","download sth from 从……下载；download an app 下载应用；download a file 下载文件；free to download 免费下载",""],["recommendation","/ˌrekəmenˈdeɪʃən/","n.","建议，提议；推荐","recommend v.推荐，建议；recommend doing sth 建议做某事","","The app gives recommendations based on your interests.","这款应用会根据你的兴趣给出推荐。","make a recommendation 提出建议；a recommendation for sth 对……的推荐；on sb's recommendation 根据某人的推荐；follow sb's recommendation 听从建议",""],["super","/ˈsuːpə/","adj.","极好的，了不起的","superb adj.极好的；super- 前缀表示“超级”，如 supermarket, superstar","","The new phone is super fast when you open apps.","这款新手机打开应用时超快。","super idea 极好的主意；super fast 超快；super useful 非常好用；a super smartphone 超棒的智能手机",""],
+    ["avatar","/ˈævətɑː/","n.","（网络上代表个人的）头像，虚拟替身，图标","注意：avatar 原指神像化身，现在多指网络头像","","She chose a picture of her cat as her avatar.","她选了一张猫的照片当作头像。","choose an avatar 选择头像；change one's avatar 更换头像；a cartoon avatar 卡通头像；an online avatar 网络形象",""],["explore","/ɪkˈsplɔː/","vt.","探究；探讨；探险","exploration n.探索；explorer n.探险者","","We explored how apps change the way people talk.","我们探讨了应用如何改变人们的交流方式。","explore the Internet 探索网络；explore a topic 探讨话题；explore space 探索太空；explore further 进一步探究",""],["personality","/ˌpɜːsəˈnæləti/","n.","个性，性格","personal adj.个人的；personally adv.亲自；person n.人","","Online games can shape a teenager's personality.","网络游戏会影响青少年性格的形成。","a strong personality 个性强；personality test 性格测试；develop one's personality 发展个性；a warm personality 热情的性格",""],
+    ["admit","/ədˈmɪt/","vi. & vt.","承认","admission n.承认，入场费；过去式、过去分词 admitted，双写 t","","I admit that I spend too much time on my phone.","我承认我在手机上花了太多时间。","admit doing sth 承认做过某事；admit to sth 承认某事；admit that... 承认……；admit sb into 准许某人进入",""],["alarm","/əˈlɑːm/","n.","闹钟","alarmed adj.惊恐的；alarming adj.令人惊恐的；alarm 还可指“警报”","","I set three alarms but still overslept.","我设了三个闹钟，还是睡过了。","set the alarm 定闹钟；the alarm goes off 闹钟响；turn off the alarm 关掉闹钟；an alarm clock 闹钟",""],["image","/ˈɪmɪdʒ/","n.","图像；形象","imagine v.想象；imagination n.想象力","","The app can turn a photo into a cartoon image in seconds.","这款应用能在几秒内把照片变成卡通图像。","a digital image 数字图像；public image 公众形象；improve one's image 改善形象；an image of sth ……的图像",""],
+    ["fancy","/ˈfænsi/","adj.","花哨的；别致的","fancy v.想要，想象；注意 fancy doing sth 意为“想做某事”","","The app's fancy designs attract many young users.","这款应用花哨的设计吸引了很多年轻用户。","fancy clothes 花哨的衣服；a fancy restaurant 高档餐厅；fancy designs 别致的设计；fancy dress 化装服",""],["trick","/trɪk/","vt.","欺骗，诱骗，哄骗","tricky adj.棘手的；trick 也可作名词“诡计，戏法”","","Some apps trick users into paying for useless services.","有些应用诱骗用户为无用的服务付费。","trick sb into doing 诱骗某人做；play a trick on sb 捉弄某人；a trick of the trade 行业的诀窍；trick sb out of sth 骗走某物",""],["identity","/aɪˈdentəti/","n.","身份；特征","identify v.识别；identification n.身份证明；identical adj.完全相同的","","Never share your identity information with strange apps.","绝不要把身份信息透露给陌生应用。","prove one's identity 证明身份；identity card 身份证；a sense of identity 认同感；steal one's identity 盗用身份",""],
+    ["2D (2-dimensional)","/tuːˈdiː/","adj.","二维的","相关表达：3D (3-dimensional) adj.三维的；2D 中的 D 指 dimension n.维度","","Older games used simple 2D pictures instead of 3D models.","早期的游戏使用简单的二维图片而不是三维模型。","a 2D image 二维图像；2D games 二维游戏；2D design 平面设计；in 2D 在二维空间中",""],["variety","/vəˈraɪəti/","n.","多样化，变化","various adj.各种各样的；vary v.变化；a variety of 后接可数名词复数","","The Internet offers a variety of ways to learn English.","互联网提供多种学英语的方式。","a variety of 各种各样的；for variety 为了变化；a wide variety of 种类繁多的；add variety to 给……增添变化",""],["a variety of","","","各种各样的","辨析：a variety of 后接复数名词，谓语用复数；the variety of 指“……的种类”，谓语用单数","","A variety of apps help us manage our time.","各种各样的应用帮我们管理时间。","a variety of books 各种各样的书；a variety of reasons 多种原因；a wide variety of 种类繁多的；a variety of activities 多种活动",""],
+    ["sex","/seks/","n.","性别","sexual adj.性别的；sex 还可指“性”","","The survey shows no difference between the sexes in app use.","调查显示两性在应用使用上没有差别。","the male sex 男性；sex differences 性别差异；sex education 性教育；regardless of sex 不分性别",""],["sensible","/ˈsensəbəl/","adj.","朴素实用的；明智的，合理的","sense n.感觉，理智；sensibly adv.明智地；辨析：sensible 指明智，sensitive 指敏感","","It is sensible to set a time limit for phone use.","给手机使用设定时间限制是明智的。","a sensible choice 明智的选择；sensible advice 合理的建议；be sensible of 意识到；sensible shoes 实用的鞋",""],["creativity","/ˌkriːeɪˈtɪvəti/","n.","创造力；独创性","create v.创造；creative adj.有创造力的；creator n.创造者","","Drawing apps can help children develop creativity.","绘画软件能帮助孩子培养创造力。","develop creativity 培养创造力；show creativity 展现创造力；a source of creativity 创造力源泉；encourage creativity 鼓励创新",""],
+    ["blog","/blɒg/","n.","博客；网络日志 vi. 写博客","blogger n.博主；blogging n.写博客","","She keeps a blog about how technology changes daily life.","她经营一个关于科技改变日常生活的博客。","write a blog 写博客；a travel blog 旅游博客；blog about sth 写关于……的博客；post on a blog 在博客上发帖",""],["obviously","/ˈɒbviəsli/","adv.","显而易见地，明显地","obvious adj.明显的；obviousness n.明显","","He is obviously addicted to his phone.","他显然沉迷手机。","obviously wrong 明显错误；obviously important 显然重要；quite obviously 十分明显地；obviously different 明显不同",""],["experiment","/ɪkˈsperɪmənt/","vi. & vt.","做试验，进行实验 n. 实验","experimental adj.实验性的；experimentation n.实验","","Researchers experimented with a new way of teaching online.","研究人员试验了一种新的线上教学方式。","do an experiment 做实验；experiment with sth 用……做实验；experiment on animals 在动物身上做实验；a scientific experiment 科学实验",""],
+    ["hairstyle","/ˈheəstaɪl/","n.","发型，发式","构词：hair + style；相关表达：haircut n.理发","","The app lets you try a new hairstyle before going to the barber.","这款应用能让你在去理发前试新发型。","change one's hairstyle 换发型；a short hairstyle 短发发型；try a new hairstyle 尝试新发型；a fashionable hairstyle 时尚发型",""],["nowadays","/ˈnaʊədeɪz/","adv.","现今，现时","辨析：nowadays 与 at present 同义，常用一般现在时；不可与“in the past”搭配","","Nowadays most students take notes on a tablet.","现今大多数学生用平板记笔记。","nowadays 如今；nowadays young people 如今的年轻人；life nowadays 如今的生活；more than ever nowadays 比以往更……",""],["selection","/sɪˈlekʃən/","n.","供选择的同类物品；选择","select v.挑选；selective adj.有选择的","","The shop offers a wide selection of phone cases.","这家店有很多手机壳可选。","a wide selection of 多种可选的……；make a selection 做出选择；natural selection 自然选择；a selection of books 精选的书",""],
+    ["type","/taɪp/","vi. & vt.","打；打字 n. 类型，种类","typist n.打字员；typical adj.典型的；typewriter n.打字机","","She can type faster on a phone than on a computer.","她在手机上打字比在电脑上还快。","type in 输入；type a message 打信息；a type of 一种……；blood type 血型",""],["concern","/kənˈsɜːn/","n.","担忧，忧虑 vt. 与……有关；使担心","concerned adj.担心的；concerning prep.关于","","Many parents express concern about children's screen time.","许多家长对孩子看屏幕的时间表示担忧。","be concerned about 担心……；express concern 表达担忧；as far as ... is concerned 就……而言；concern oneself with 关心",""],["virtual","/ˈvɜːtʃuəl/","adj.","虚拟的；模拟的","virtually adv.几乎；virtual 与 actual（实际的）相对","","Virtual classrooms let students attend lessons from home.","虚拟课堂让学生在家上课。","virtual reality 虚拟现实；a virtual world 虚拟世界；virtual learning 虚拟学习；virtual meetings 虚拟会议",""],
+    ["cheat","/tʃiːt/","vt.","欺骗；欺诈","cheating n.作弊；cheater n.骗子","","Some apps cheat users by charging hidden fees.","有些应用通过隐藏收费欺骗用户。","cheat sb out of sth 骗取某人某物；cheat in an exam 考试作弊；cheat at cards 打牌作弊；feel cheated 感到受骗",""],["view","/vjuː/","vt.","看，把……视为","viewer n.观众；review v.复习，评论；view 作名词指“景色，观点”","","Many people view the Internet as a second classroom.","许多人把互联网视为第二课堂。","view sth as 把……视为；view from 从……看；point of view 观点；in view of 鉴于",""],["accommodation","/əˌkɒməˈdeɪʃən/","n.","住处","accommodate v.容纳，提供住宿；不可数名词，不用复数","","We booked accommodation online for our trip.","我们在网上预订了旅行住宿。","find accommodation 找住处；student accommodation 学生宿舍；book accommodation 预订住宿；accommodation for sth ……的住宿",""],
+    ["subscribe","/səbˈskraɪb/","vi.","订阅，订购","subscriber n.订阅者；subscription n.订阅费，订阅","","I subscribe to three English learning channels.","我订阅了三个英语学习频道。","subscribe to sth 订阅……；subscribe to a channel 关注频道；subscribe online 网上订阅；a yearly subscription 年度订阅",""],["powerful","/ˈpaʊəfəl/","adj.","效能高的；强有力的；强壮的","power n.力量，权力；powerfully adv.有力地","","Search engines are powerful tools for research.","搜索引擎是强大的研究工具。","a powerful tool 强大的工具；powerful computers 高性能电脑；a powerful message 有力的信息；powerful enough to 足以……",""],["latest","/ˈleɪtɪst/","adj.","最新的；最近的","辨析：latest 指最新的，late 指晚的、迟的；the latest 后接名词，the last 指最后一个","","Have you read the latest news about the new app?","你看过关于这款新应用的最新消息吗？","the latest news 最新消息；the latest model 最新型号；at the latest 最迟；the latest technology 最新技术",""],
+    ["reality","/riˈæləti/","n.","现实；真实","real adj.真实的；realize v.意识到，实现；really adv.真正地","","Virtual reality can make a game feel like reality.","虚拟现实能让游戏感觉像真实世界。","in reality 实际上；face reality 面对现实；become a reality 成为现实；the reality of sth ……的现实",""],["VR (Virtual Reality)","/ˌviːˈɑː/","","虚拟现实","相关表达：AR 增强现实，MR 混合现实；都是把计算机技术“叠加”到现实体验中","","With VR, you can visit a museum without leaving home.","借助虚拟现实，你可以足不出户参观博物馆。","VR games 虚拟现实游戏；a VR headset 虚拟现实头显；experience VR 体验虚拟现实；VR technology 虚拟现实技术",""],["AR (Augmented Reality)","/ˌeɪˈɑː/","","增强现实","构词：augmented 意为“增强的”；AR 把虚拟信息叠加到真实画面上","","An AR app can show you what a sofa looks like in your room.","一款增强现实应用能显示沙发摆在房间里的样子。","AR apps 增强现实应用；AR glasses 增强现实眼镜；use AR to ... 用增强现实做……；AR technology 增强现实技术",""],
+    ["MR (Mixed Reality)","/ˌemˈɑː/","","混合现实","相关表达：mixed 意为“混合的”；MR 中虚拟物体可与真实环境互动","","MR lets virtual objects react to the real room around you.","混合现实让虚拟物体与你周围的真实房间互动。","MR devices 混合现实设备；MR technology 混合现实技术；a MR experience 混合现实体验；combine VR and AR into MR 把虚拟与增强结合成混合现实",""],["account","/əˈkaʊnt/","n.","账户","注意：account 还指“描述，解释”，如 give an account of；account for 占（比例）","","You need an account to save your progress in the app.","你需要一个账户才能在应用中保存进度。","create an account 创建账户；log in to one's account 登录账户；a bank account 银行账户；delete an account 注销账户",""],["software","/ˈsɒftweə/","n.","计算机软件","相关表达：hardware n.硬件；software 不可数，计量用 piece of","","The school bought new software for online teaching.","学校为线上教学购买了新软件。","install software 安装软件；learning software 学习软件；software development 软件开发；a piece of software 一款软件",""],
+    ["device","/dɪˈvaɪs/","n.","设备，装置","device 与 devise v.设计 同源但词性不同，勿混","","Students may not use electronic devices during the exam.","考试期间学生不得使用电子设备。","a mobile device 移动设备；electronic devices 电子设备；a device for sth 用于……的设备；connect a device 连接设备",""],["mobile device","","","移动设备","相关表达：mobile phone 手机；tablet 平板电脑；laptop 笔记本电脑","","Most students read the news on a mobile device.","大多数学生在移动设备上读新闻。","mobile devices such as phones 手机等移动设备；on a mobile device 在移动设备上；mobile device users 移动设备用户；connect a mobile device 连接移动设备",""],["ensure","/ɪnˈʃɔː/","vt.","确保，保证","辨析：ensure 强调“确保结果”，insure 指“投保”，assure 指“使某人放心”","","Please ensure that your account password is hard to guess.","请确保你的账户密码难以被猜到。","ensure that... 确保……；ensure safety 保证安全；ensure sb sth 保证某人得到某物；ensure the quality 保证质量",""],
+    ["material","/məˈtɪəriəl/","n.","材料；素材","material adj.物质的；materialism n.物质主义","","She collected materials for her report from the Internet.","她从网上收集报告素材。","learning materials 学习材料；raw materials 原材料；teaching materials 教材；material for sth 用于……的材料",""],["press","/pres/","vt.","按","pressure n.压力；press 还可作名词“新闻界”","","Press the button twice to save your file.","按两次按钮保存文件。","press the button 按按钮；press a key 按键；press down 按下；press hard 用力按",""],["button","/ˈbʌtn/","n.","按钮","button v.扣上（纽扣）；还可指“纽扣”","","The red button at the bottom of the screen starts the game.","屏幕底部的红色按钮用来开始游戏。","press a button 按按钮；the power button 电源键；click the button 点击按钮；a button on the screen 屏幕上的按钮",""],
+    ["gender","/ˈdʒendə/","n.","性别","辨析：gender 多用于社会文化层面的“性别”，sex 指生理性别","","The app asks for your age and gender when you sign up.","注册时这款应用会询问年龄和性别。","gender differences 性别差异；gender equality 性别平等；regardless of gender 不分性别；gender roles 性别角色",""],["goods","/gʊdz/","n.","商品","注意：goods 只用复数；a piece of goods 说法少见，多直接用 goods","","Online shops deliver goods to your door within two days.","网店两天内把商品送到你门口。","buy goods online 网购商品；consumer goods 消费品；goods and services 商品与服务；deliver goods 送货",""],["favour","/ˈfeɪvə/","n.","恩惠；善意的行为","favourable adj.有利的；favourite adj.最喜爱的；美式拼写 favor","","Could you do me a favour and check this website?","你能帮我看看这个网站吗？","do sb a favour 帮某人一个忙；ask a favour of sb 请某人帮忙；in favour of 支持；return a favour 回报人情",""],
+    ["confirm","/kənˈfɜːm/","vt.","确认；证实","confirmation n.确认；confirmed adj.确认的","","The shop sent an email to confirm my order.","店家发邮件确认了我的订单。","confirm a booking 确认预订；confirm that... 确认……；confirm by email 用邮件确认；confirm one's identity 核实身份",""],["deliver","/dɪˈlɪvə/","vi. & vt.","递送；传送","delivery n.递送；deliverer n.送货人","","Drones can deliver small packages in twenty minutes.","无人机能在二十分钟内送小包裹。","deliver goods 送货；deliver a message 传递信息；deliver to 递送到；free delivery 免费配送",""],["error","/ˈerə/","n.","错误；失误","err v.犯错；erroneous adj.错误的；辨析：error 较正式，mistake 更常用","","An error message appeared when I tried to log in.","我尝试登录时出现了错误提示。","make an error 出错；an error message 错误提示；by error 由于失误；correct an error 纠正错误",""],
+    ["harm","/hɑːm/","vt. & n.","伤害，损害","harmful adj.有害的；harmless adj.无害的","","Too much noise can harm your hearing.","过多的噪音会损害听力。","do harm to 对……有害；cause harm 造成伤害；harm one's health 损害健康；without harm 无害地",""],["argument","/ˈɑːgjumənt/","n.","论点；论据","argue v.争论，主张；argumentative adj.好争辩的","","Her argument is that technology should serve people, not control them.","她的论点是技术应服务于人而非控制人。","an argument for sth 支持……的论据；have an argument with sb 与某人争吵；a strong argument 有力的论据；the argument that... ……的观点",""],["replace","/rɪˈpleɪs/","vt.","取代；接替","replacement n.替换；辨析：replace 后接被取代者，substitute 后接替代者","","Smartphones have replaced cameras for many travellers.","对许多旅行者来说，智能手机已取代相机。","replace A with B 用 B 取代 A；replace sb as 接替某人担任；be replaced by 被……取代；replace the old model 替换旧型号",""],
+    ["hug","/hʌg/","n. & vt.","拥抱；紧抱","hugging n.拥抱；过去式、过去分词 hugged，双写 g","","She hugged her mother after the online class ended.","网课结束后她抱住了妈妈。","give sb a hug 拥抱某人；hug each other 互相拥抱；a warm hug 温暖的拥抱；hug one's knees 抱膝",""],["concentrate","/ˈkɒnsəntreɪt/","vi.","专注，专心；集中注意力","concentration n.专注；concentrated adj.集中的","","It is hard to concentrate when messages keep popping up.","消息不断弹出时很难集中注意力。","concentrate on sth 专注于某事；concentrate one's attention 集中注意力；concentrate on studying 专心学习；be concentrated in 集中在",""],["concerned","/kənˈsɜːnd/","adj.","关切的，关心的","辨析：concerned 修饰人表“担心的”，concerning 意为“关于”","","Parents are concerned about how much time children spend online.","父母担心孩子上网花的时间太多。","be concerned about 关心，担心；a concerned look 关切的神情；be concerned for sb 关心某人；as far as ... is concerned 就……而言",""],
+    ["be concerned with","","","关心……","辨析：be concerned with 指“关心、涉及”，be concerned about 指“担心”","","This article is concerned with the effects of social media.","这篇文章关注社交媒体的影响。","be concerned with sth 关心某事；be concerned with safety 关心安全；be concerned with the environment 关心环境；be concerned with details 关注细节",""],["rewarding","/rɪˈwɔːdɪŋ/","adj.","有益的；有意义的","reward n.& v.奖赏；reward 指“回报”，rewarding 指“给人回报的”","","Teaching online can be a rewarding experience.","线上教学可以是一段有意义的经历。","a rewarding job 有成就感的工作；a rewarding experience 有意义的经历；find sth rewarding 觉得某事很值得；financially rewarding 收入可观的",""],["addition","/əˈdɪʃən/","n.","增添；添加","add v.增加；additional adj.额外的；additionally adv.此外","","The app's new addition is a dark mode for night reading.","这款应用新增的功能是夜间阅读的暗色模式。","in addition 另外；in addition to 除……之外；the addition of sth 增添……；make an addition 添加",""],
+    ["in addition","","","除此之外","辨析：in addition 后接句子或独立使用；in addition to 后接名词或动名词","","In addition, the app can read texts aloud for you.","此外，这款应用还能为你朗读文本。","in addition 另外；in addition to sth 除……之外还；in addition to doing 除了做……还",""],["content","/ˈkɒntent/","n.","内容","注意：content 读 /kənˈtent/ 时为形容词“满足的”；作“内容”讲不可数","","Good websites offer content that is useful, not just fun.","好的网站提供有用的内容，而不只是好玩。","online content 网络内容；content of sth ……的内容；create content 创作内容；content quality 内容质量",""],["shallow","/ˈʃæləʊ/","adj.","肤浅的，浅薄的","shallowness n.浅薄；反义 deep adj.深的","","Some short videos are entertaining but shallow.","有些短视频有趣却肤浅。","shallow water 浅水；a shallow argument 肤浅的论点；shallow understanding 浅薄的理解；shallow content 浅显的内容",""],
+    ["trivial","/ˈtrɪviəl/","adj.","没有什么价值的；微不足道的","triviality n.琐事；trivially adv.微不足道地","","Do not waste your life on trivial online arguments.","不要把生命浪费在无谓的网络争论上。","a trivial matter 小事；trivial details 无关紧要的细节；seem trivial 看似微不足道；trivial problems 琐碎的问题",""],["basis","/ˈbeɪsɪs/","n.","基础；基点","base n.基础 v.以……为基础；basic adj.基本的；复数为 bases","","Judgements should be made on the basis of facts.","判断应在事实基础上作出。","on the basis of 在……基础上；a firm basis 坚实的基础；the basis for sth ……的基础；on a regular basis 定期地",""],["percent","/pəˈsent/","n.","百分比；百分数","注意：percent 单复数同形，不用加 s；percentage 指“百分比（抽象）”，前面常加 a","","Over sixty percent of teenagers use a phone before sleep.","超过六成的青少年睡前使用手机。","fifty percent 百分之五十；a high percent of 高比例的；percent of students 学生中的百分比；increase by ten percent 增长百分之十",""],
+    ["opinion","/əˈpɪnjən/","n.","意见；看法；主张","opinionated adj.固执己见的；in one's opinion 后接句子","","In my opinion, apps should not decide what we think.","在我看来，应用不该决定我们想什么。","in my opinion 在我看来；have a high opinion of 对……评价高；express an opinion 表达看法；public opinion 公众意见",""],["focus","/ˈfəʊkəs/","vi. & vt.","集中（注意力） n. 焦点","focused adj.专注的；复数为 focuses","","Turn off notifications so you can focus on your reading.","关掉通知，好让你专心阅读。","focus on sth 专注于；focus one's attention on 把注意力集中在；the focus of attention 注意的焦点；come into focus 变得清晰",""],["focus on","","","关注","注意：on 为介词，后接名词或动名词","","Good apps help you focus on one task at a time.","好的应用帮你一次只专注一件事。","focus on study 专注学习；focus on the main idea 关注主旨；focus on details 关注细节；focus on one task 专心做一件事",""],
+    ["maintain","/meɪnˈteɪn/","vt.","保持；维持","maintenance n.维护，保养；maintain 强调“持续保持某种状态”","","It is important to maintain a balance between study and rest.","保持学习与休息的平衡很重要。","maintain contact with 与……保持联系；maintain a balance 保持平衡；maintain silence 保持安静；maintain one's health 保持健康",""],["smartphone","/ˈsmɑːtfəʊn/","n.","智能手机","构词：smart + phone；相关表达：tablet, laptop, desktop","","He uses his smartphone to take notes in class.","他用智能手机在课上记笔记。","a smartphone 一部智能手机；on one's smartphone 在手机上；smartphone users 智能手机用户；smartphone addiction 手机成瘾",""],["tablet","/ˈtæblɪt/","n.","平板电脑；药片；碑，牌","注意：tablet 多义--平板电脑、药片、碑；需按语境判断","","Students read the e-textbook on a tablet.","学生们在平板上阅读电子课本。","a tablet computer 平板电脑；take a tablet 服药片；read on a tablet 在平板上阅读；a stone tablet 石碑",""],
+    ["limiting","/ˈlɪmɪtɪŋ/","adj.","局限的，限制性的","limit v.& n.限制；limited adj.有限的；limitless adj.无限的","","Limiting phone use before bed helps you sleep better.","睡前限制手机使用有助于睡眠。","limiting factors 限制因素；a limiting belief 限制性观念；limiting screen time 限制屏幕使用时间；limiting conditions 限制条件",""],["brief","/briːf/","adj.","简洁的，简明的","briefly adv.简短地；brief n.摘要；反义 long adj.长的","","Write a brief summary of the article in fifty words.","用五十个词给这篇文章写个简短摘要。","a brief introduction 简短的介绍；in brief 简言之；a brief message 简短的信息；keep it brief 保持简短",""],["emoji","/ɪˈməʊdʒi/","n.","表情符号","复数 emojis 或 emoji；源自日语","","A simple emoji can make a short message feel warmer.","一个简单的表情符号能让短消息更温暖。","send an emoji 发一个表情；use emojis 使用表情符号；a smiling emoji 微笑表情；an emoji keyboard 表情键盘",""],
+    ["creative","/kriˈeɪtɪv/","adj.","创造性的","create v.创造；creativity n.创造力；creator n.创造者","","The app gives you creative ways to present your ideas.","这款应用为你提供展示想法的创意方式。","creative ideas 有创意的想法；a creative person 有创造力的人；creative writing 创意写作；creative thinking 创造性思维",""],["thought-provoking","","adj.","发人深省的，令人深思的","构词：thought + provoking；provoke v.激起，引发","","The documentary raises a thought-provoking question about AI.","这部纪录片提出了一个关于人工智能的深刻问题。","a thought-provoking question 引人深思的问题；a thought-provoking film 发人深省的电影；thought-provoking ideas 令人深思的观点；deeply thought-provoking 极具启发性的",""],["authority","/ɔːˈθɒrəti/","n.","权威人士；专家","authoritative adj.权威的；authorize v.授权","","She is a leading authority on how children use technology.","她是儿童使用技术方面的权威。","an authority on sth ……方面的权威；the authorities 当局；local authority 地方政府；have the authority to do 有权做",""],
+    ["profile","/ˈprəʊfaɪl/","n.","人物简介；传略","profile v.概述；a high profile 高知名度","","Please write a short profile of your favourite inventor.","请写一段你最喜欢的发明家的简介。","a personal profile 个人简介；update one's profile 更新资料；a profile picture 头像；write a profile of sb 写某人的简介",""],["location","/ləʊˈkeɪʃən/","n.","位置；地点","locate v.位于；located adj.位于的；be located in 位于","","The app shows the location of the nearest library.","这款应用显示最近图书馆的位置。","the location of sth ……的位置；a good location 好地段；in a central location 在中心位置；location services 定位服务",""],["optional","/ˈɒpʃənəl/","adj.","可选择的；非强制的","option n.选择；opt v.选择；反义 compulsory adj.必修的","","Attendance of the online lecture is optional.","线上讲座的出席是可选的。","an optional course 选修课；optional extras 可选配件；optional activities 自选活动；remain optional 仍是可选的",""],
+    ["imaginary","/ɪˈmædʒɪnəri/","adj.","想象的，虚构的","辨析：imaginary 指虚构的；imaginative 指富于想象力的；imaginable 指可想象的","","The story is set in an imaginary city in the year 2050.","故事发生在 2050 年一座虚构的城市。","an imaginary world 想象的世界；an imaginary friend 想象中的朋友；purely imaginary 纯属虚构的；an imaginary character 虚构人物",""],["fantasy","/ˈfæntəsi/","n.","幻想作品","fantastic adj.极好的，奇异的；fantasize v.幻想","","Many teenagers enjoy fantasy films about future technology.","许多青少年喜欢关于未来科技的奇幻电影。","science fantasy 科幻奇幻作品；a fantasy novel 奇幻小说；live in a fantasy world 生活在幻想中；fantasy and reality 幻想与现实",""],["series","/ˈsɪəriːz/","n.","系列","注意：series 单复数同形；a series of 后接复数名词，谓语常用单数","","The school made a series of short videos about online safety.","学校制作了一系列网络安全短视频。","a series of 一系列……；a TV series 电视剧集；in a series 成系列地；the first of the series 系列的第一部",""],
+    ["author","/ˈɔːθə/","n.","作者，作家","authoress n.女作家（少用）；authority 与 author 不同，指“权威”","","The author of the article works in a technology company.","这篇文章的作者在一家科技公司工作。","the author of sth ……的作者；a best-selling author 畅销书作家；a famous author 著名作家；co-author 合著者",""],["amazing","/əˈmeɪzɪŋ/","adj.","了不起的；惊人的","amaze v.使惊奇；amazed adj.感到惊奇的；amazement n.惊奇","","The film tells an amazing story about a smart city.","这部电影讲了一个关于智慧城市的惊人故事。","an amazing story 惊人的故事；amazing technology 了不起的技术；it is amazing that... 令人惊奇的是……；amazingly good 好得惊人",""],["privacy","/ˈprɪvəsi/","n.","隐私","private adj.私人的；privately adv.私下地","","Check the privacy settings before you download the app.","下载应用前先检查隐私设置。","protect one's privacy 保护隐私；invade sb's privacy 侵犯隐私；privacy settings 隐私设置；in privacy 私下地",""],
+    ["policy","/ˈpɒləsi/","n.","政策，方针","policymaker n.决策者；police 指“警察”，与 policy 不同","","The website's privacy policy explains how it uses your data.","该网站的隐私政策说明了它如何使用你的数据。","a privacy policy 隐私政策；government policy 政府政策；make a policy 制定政策；policy on sth 关于……的政策",""],["digitise","/ˈdɪdʒɪtaɪz/","vt.","把……转变成数字形式，使……数字化","digital adj.数字的；digit n.数字；美式拼写 digitize","","The museum has digitised thousands of old photographs.","博物馆已将数千张老照片数字化。","digitise old photos 使旧照片数字化；digitise records 使记录数字化；digitise a library 使图书馆数字化；digitise documents 数字化文件",""],["sailor","/ˈseɪlə/","n.","水手，海员","sail v.航行 n.帆；sailing n.航行","","The old sailor told stories about storms at sea.","老水手讲了海上风暴的故事。","a young sailor 年轻水手；an experienced sailor 有经验的水手；sailor's life 水手生活；become a sailor 成为水手",""],
+    ["accessible","/əkˈsesəbəl/","adj.","易懂的；易得到的","access n.& v.访问；inaccessible adj.难以到达的","","The Internet makes learning materials accessible to more people.","互联网让更多人能获取学习资料。","accessible to everyone 人人可用的；easily accessible 容易获得的；accessible information 易懂的信息；accessible online 网上可获取的",""],["wristband","/ˈrɪstbænd/","n.","腕带","构词：wrist n.手腕 + band n.带子","","The wristband records how far you walk each day.","这条腕带记录你每天走多远。","wear a wristband 戴腕带；a smart wristband 智能手环；a festival wristband 活动腕带；a wristband with a chip 带芯片的腕带",""]
+  ]},
+  5:{name:"Humans and Nature",cn:"人与自然",icon:"🌿",words:[
+    ["disaster","/dɪˈzɑːstə/","n.","灾难；灾祸","disastrous adj.灾难性的；disastrously adv.灾难性地","","Floods and droughts are common natural disasters in this area.","洪水和干旱是这个地区常见的自然灾害。","natural disasters 自然灾害；cause a disaster 造成灾难；a disaster area 灾区；end in disaster 以灾难告终",""],["flood","/flʌd/","n.","洪水，水灾","flooding n.水淹；flood 也可作动词“淹没，涌入”","","Heavy rain caused a flood in the village last summer.","去年夏天大雨导致村里发生洪水。","a flood 一场洪水；flash flood 山洪暴发；flood water 洪水；be flooded 被淹没",""],["drought","/draʊt/","n.","旱灾，干旱","droughty adj.干旱的（少用）；反义 flood n.洪水","","The drought lasted three months and the river dried up.","干旱持续三个月，河流干涸了。","a long drought 长期干旱；severe drought 严重旱灾；during the drought 干旱期间；cause a drought 引发旱灾",""],
+    ["hurricane","/ˈhʌrɪkən/","n.","飓风","相关表达：typhoon n.台风（西太平洋）；cyclone n.气旋","","The hurricane destroyed hundreds of homes along the coast.","飓风摧毁了沿海数百座房屋。","a strong hurricane 强飓风；hurricane season 飓风季；hit by a hurricane 遭飓风袭击；hurricane warnings 飓风警报",""],["landslide","/ˈlændslaɪd/","n.","滑坡；塌方","构词：land + slide v.滑动；landslide 还可指选举中的“压倒性胜利”","","The landslide blocked the only road to the village.","塌方堵住了通往村庄的唯一道路。","a landslide 一场滑坡；landslide area 滑坡区；be buried in a landslide 在滑坡中被埋；cause landslides 引发滑坡",""],["volcanic","/vɒlˈkænɪk/","adj.","火山的；由火山作用引起的","volcano n.火山；复数 volcanoes","","Volcanic ash covered the town after the eruption.","火山喷发后，火山灰覆盖了小镇。","volcanic eruption 火山喷发；volcanic ash 火山灰；volcanic rock 火山岩；volcanic island 火山岛",""],
+    ["eruption","/ɪˈrʌpʃən/","n.","爆发","erupt v.爆发；eruptive adj.爆发的","","Scientists can now predict a volcanic eruption better than before.","科学家如今能比以前更好地预测火山喷发。","a volcanic eruption 火山喷发；the eruption of sth ……的爆发；a sudden eruption 突然爆发；after the eruption 喷发之后",""],["wildlife","/ˈwaɪldlaɪf/","n.","野生动植物，野生生物","注意：wildlife 为不可数名词；wild adj.野生的；life n.生命","","The wetland is home to a rich variety of wildlife.","这片湿地是各种野生动植物的家园。","protect wildlife 保护野生动植物；wildlife park 野生动物园；wildlife protection 野生动植物保护；local wildlife 本地野生动物",""],["comment","/ˈkɒment/","n.","评论；意见","comment v.评论；commentator n.评论员","","Her comment on the documentary made me think twice.","她对这部纪录片的评论让我重新思考。","make a comment on 对……发表评论；no comment 无可奉告；comments on sth 关于……的评论；a fair comment 公正的评论",""],
+    ["crowded","/ˈkraʊdɪd/","adj.","拥挤的；挤满人的","crowd n.人群 v.聚集；crowding n.拥挤","","The beach was crowded with tourists on the holiday.","假期海滩上挤满了游客。","a crowded city 拥挤的城市；be crowded with 挤满……；crowded streets 拥挤的街道；less crowded 不那么拥挤的",""],["landscape","/ˈlændskeɪp/","n.","风景，景色","landscaping n.景观美化；landscape 也指“地貌，景观”","","From the top of the hill you can see the whole landscape.","从山顶你可以看到整片风景。","a beautiful landscape 美丽的风景；the landscape of ……的景色；rural landscape 乡村景色；change the landscape 改变地貌",""],["living","/ˈlɪvɪŋ/","adj.","活的，活着的","辨析：living 作定语指“活着的”，alive 作表语，live 指“现场直播的”","","Every living thing on the island depends on the river.","岛上每一种生物都依赖这条河。","living things 生物；a living language 活的语言；all living creatures 所有生物；the living 活着的人",""],
+    ["weed","/wiːd/","n.","野草；海藻","weedy adj.杂草丛生的；weed 也可作动词“除草”","","We spent the morning pulling weeds out of the garden.","我们花了一上午在花园里拔草。","pull up weeds 拔草；grow like a weed 像野草一样疯长；seaweed 海藻；weeds in the garden 花园里的野草",""],["deer","/dɪə/","n.","鹿","注意：deer 单复数同形；dear adj.亲爱的，与之拼写相近","","A deer walked quietly through the woods at dawn.","黎明时一头鹿悄悄穿过树林。","a deer 一头鹿；two deer 两头鹿；a herd of deer 一群鹿；deer in the forest 森林里的鹿",""],["insect","/ˈɪnsekt/","n.","昆虫","insecticide n.杀虫剂；insect 六条腿，蜘蛛不属于昆虫","","Bees and ants are the insects you see most often here.","蜜蜂和蚂蚁是这里最常见的昆虫。","a small insect 小昆虫；insect bites 昆虫叮咬；insect species 昆虫种类；study insects 研究昆虫",""],
+    ["whale","/weɪl/","n.","鲸","whaling n.捕鲸；whale 属哺乳动物，不是鱼","","Whales come to this bay every winter to give birth.","鲸每年冬天来到这个海湾生产。","a whale 一头鲸；whale watching 观鲸；save the whales 保护鲸；a whale of a time 玩得很开心",""],["dolphin","/ˈdɒlfɪn/","n.","海豚","相关表达：dolphin 与 whale 同属海洋哺乳动物","","Dolphins followed the boat for almost an hour.","海豚跟着船游了将近一小时。","a dolphin 一头海豚；dolphins swim 海豚游动；dolphin show 海豚表演；protect dolphins 保护海豚",""],["shark","/ʃɑːk/","n.","鲨（鱼）","shark 也可指“骗子”；注意与 sharp adj.锋利的 区分","","Most sharks are harmless to humans unless they are disturbed.","大多数鲨鱼除非被惊扰，对人无害。","a shark 一条鲨鱼；shark attacks 鲨鱼袭击；shark fin 鱼翅；sharks in the sea 海里的鲨鱼",""],
+    ["kangaroo","/ˌkæŋgəˈruː/","n.","袋鼠","注意：复数 kangaroos；源自澳洲原住民语言","","A mother kangaroo carries her baby in a pouch.","袋鼠妈妈把宝宝装在育儿袋里。","a kangaroo 一只袋鼠；kangaroos jump 袋鼠跳；a kangaroo's pouch 袋鼠的育儿袋；Australian kangaroos 澳洲袋鼠",""],["eagle","/ˈiːgəl/","n.","鹰","相关表达：eagle eye 意为“敏锐的目光”；bald eagle 白头海雕（美国国鸟）","","An eagle circled above the valley looking for food.","一只鹰在山谷上空盘旋觅食。","a golden eagle 金雕；eagles fly high 鹰高飞；the eagle's eye 鹰眼；soar like an eagle 像鹰一样翱翔",""],["fox","/fɒks/","n.","狐狸","foxy adj.狡猾的；fox 常出现在寓言中","","A fox appeared at the edge of the forest just before dark.","天黑前一只狐狸出现在森林边缘。","a red fox 红狐；a fox's tail 狐狸尾巴；foxes hunt at night 狐狸夜间捕猎；as cunning as a fox 像狐狸一样狡猾",""],
+    ["soil","/sɔɪl/","n.","土壤","相关表达：earth n.泥土；land n.土地；soil 侧重“可供植物生长的土层”","","Years of overuse have made the soil poor.","多年的过度使用让土壤变得贫瘠。","rich soil 肥沃的土壤；soil erosion 水土流失；protect the soil 保护土壤；poor soil 贫瘠的土壤",""],["climate","/ˈklaɪmət/","n.","气候","climatic adj.气候的；辨析：climate 指长期气候，weather 指天气","","Climate change is making the droughts longer and hotter.","气候变化正让干旱更长更炎热。","climate change 气候变化；a mild climate 温和的气候；the local climate 当地气候；climate crisis 气候危机",""],["ecology","/iˈkɒlədʒi/","n.","生态；生态学","ecological adj.生态的；ecologist n.生态学家；ecosystem n.生态系统","","Building a dam here would damage the ecology of the river.","在这里建大坝会破坏河流的生态。","the ecology of sth ……的生态；protect the ecology 保护生态；a fragile ecology 脆弱的生态；study ecology 研究生态学",""],
+    ["jungle","/ˈdʒʌŋgəl/","n.","（热带）丛林","相关表达：forest n.森林；rainforest n.雨林；law of the jungle 丛林法则","","The jungle is home to thousands of unknown insects.","丛林是成千上万种未知昆虫的家园。","a tropical jungle 热带丛林；the jungle 丛林地区；jungle animals 丛林动物；cut down the jungle 砍伐丛林",""],["shock","/ʃɒk/","vt.","使震惊；使难以置信","shocked adj.感到震惊的；shocking adj.令人震惊的","","The video of the flood shocked everyone who watched it.","洪水的视频让每个观看者都震惊。","be shocked at 对……感到震惊；shock sb deeply 使某人深受震动；a shocking result 令人震惊的结果；shock waves 冲击波",""],["lecture","/ˈlektʃə/","n.","讲座，讲课；演讲","lecturer n.讲师；lecture 也可作动词“训斥”","","The lecture on wildlife protection lasted two hours.","关于野生动植物保护的讲座持续了两小时。","give a lecture 作讲座；attend a lecture 听讲座；a lecture on sth 关于……的讲座；lecture notes 讲座笔记",""],
+    ["overuse","/ˌəʊvəˈjuːz/","vt.","过度使用；滥用","over- 前缀表示“过度”；use v.使用","","Farmers who overuse the land soon lose their harvests.","过度利用土地的农民很快就会失去收成。","overuse natural resources 过度使用自然资源；overuse antibiotics 滥用抗生素；the overuse of water 过度用水；overuse land 过度利用土地",""],["million","/ˈmɪljən/","n.","百万","注意：具体数字后不加 s（two million）；泛指时用 millions of","","Millions of birds fly south along this coast each autumn.","每年秋天数百万只鸟沿这条海岸南飞。","millions of 数百万；a million 一百万；two million people 两百万人；one in a million 万里挑一",""],["greenhouse","/ˈgriːnhaʊs/","n.","温室，暖房","构词：green + house；greenhouse effect 指大气保温效应","","Too much greenhouse gas is warming the whole planet.","过多的温室气体正在使整个星球变暖。","greenhouse gas 温室气体；greenhouse effect 温室效应；a glass greenhouse 玻璃温室；grow plants in a greenhouse 在温室里种植",""],
+    ["turn one's back (on sb / sth)","","","对……置之不理，对……撒手不管","相关表达：turn a blind eye to 视而不见；短语中 one's 随主语变化","","We cannot turn our back on the damage we have done to nature.","我们不能对自己给自然造成的损害置之不理。","turn one's back on sb 对某人置之不理；turn one's back on a problem 对问题撒手不管；turn one's back on nature 背离自然；never turn one's back on friends 绝不抛弃朋友",""],["title","/ˈtaɪtl/","n.","题目，标题","titled adj.有头衔的；entitle v.给……命名","","The title of the passage is “Saving the Wetlands”.","这篇文章的标题是《拯救湿地》。","the title of sth ……的标题；under the title 以……为题；a book title 书名；title page 扉页",""],["whirlpool","/ˈwɜːlpuːl/","n.","旋涡","构词：whirl v.旋转 + pool n.水池","","The small boat was pulled towards the whirlpool.","小船被拉向旋涡。","a dangerous whirlpool 危险的旋涡；be pulled into a whirlpool 被卷入旋涡；a whirlpool of water 水的旋涡；whirlpools in the sea 海上的旋涡",""],
+    ["wave","/weɪv/","n.","海浪；波涛","wave v.挥手，起伏；wavy adj.波浪形的","","Huge waves hit the rocks and sent white water into the air.","巨浪拍打岩石，激起白色水花。","huge waves 巨浪；a wave of 一阵……；ride the waves 冲浪；wave after wave 一波又一波",""],["escape","/ɪˈskeɪp/","vi. & vt.","逃离；逃避","escape n.逃跑；escapist adj.逃避现实的","","The fishermen escaped from the storm by reaching the shore.","渔民们靠岸躲过了风暴。","escape from 从……逃走；escape death 幸免于难；escape one's notice 未被某人注意；a narrow escape 死里逃生",""],["survive","/səˈvaɪv/","vi. & vt.","活下来；幸存","survival n.生存；survivor n.幸存者","","Only two of the six sailors survived the huge wave.","六名水手只有两人在巨浪中活了下来。","survive the storm 在风暴中幸存；survive on sth 靠……生存；survive from 从……中留存下来；the only survivor 唯一的幸存者",""],
+    ["float","/fləʊt/","vi.","浮；漂","floating adj.漂浮的；反义 sink v.下沉","","The empty barrel floated away with the tide.","空桶随潮水漂走了。","float on water 浮在水面；float down the river 顺流漂下；float in the air 在空中飘浮；a floating island 浮岛",""],["file","/faɪl/","n.","档案，卷宗","file v.归档；document n.文件","","The scientist found the old report in a dusty file.","科学家在一份积灰的档案里找到了那份旧报告。","open a file 打开档案；keep a file on sth 保存关于……的档案；a secret file 机密档案；in the files 在档案中",""],["descent","/dɪˈsent/","n.","下降，下落","descend v.下降；反义 ascent n.上升","","The submarine began its slow descent into the dark water.","潜水艇开始缓缓下沉进入黑暗的水中。","a steep descent 陡降；the descent of sth ……的下降；begin one's descent 开始下降；a rapid descent 急速下降",""],
+    ["tidal","/ˈtaɪdl/","adj.","潮汐的，潮水的","tide n.潮汐；tidal 与 tide 同源","","Tidal power could supply clean electricity to the island.","潮汐能可以为这个岛提供清洁电力。","tidal wave 潮波；tidal power 潮汐能；tidal river 潮汐河；tidal currents 潮流",""],["poetry","/ˈpəʊətri/","n.","诗歌；作诗的艺术","poem n.一首诗；poet n.诗人；poetic adj.富有诗意的","","He wrote poetry about the power of the sea.","他写诗赞颂大海的力量。","read poetry 读诗；write poetry 写诗；a book of poetry 诗集；the poetry of nature 自然的诗意",""],["mystery","/ˈmɪstəri/","n.","神秘事物，难以理解的事物","mysterious adj.神秘的；mysteriously adv.神秘地","","Why the whales come here is still a mystery to scientists.","鲸为什么来这里对科学家仍是个谜。","a mystery 一个谜；the mystery of sth ……之谜；remain a mystery 仍是个谜；solve a mystery 解开谜团",""],
+    ["soul","/səʊl/","n.","灵魂","soulful adj.深情的；注意与 sole adj.唯一的 区分","","Standing by the sea, she felt her soul become calm.","站在海边，她感到灵魂平静下来。","the human soul 人的灵魂；body and soul 身心；with all one's soul 全心全意；not a soul 一个人也没有",""],["frightened","/ˈfraɪtnd/","adj.","受惊的，害怕的","frighten v.使害怕；frightening adj.令人害怕的","","The children were frightened by the sound of the huge wave.","孩子们被巨浪的声音吓坏了。","be frightened of 害怕……；be frightened to do 害怕做；a frightened child 受惊的孩子；frightened eyes 惊恐的眼睛",""],["horrible","/ˈhɒrəbəl/","adj.","可怕的，吓人的，令人恐惧的","horror n.恐惧；horribly adv.可怕地","","It was a horrible night, with wind and rain all the way.","那是个可怕的夜晚，一路风雨。","a horrible smell 难闻的气味；a horrible experience 可怕的经历；feel horrible 感觉糟透了；horrible weather 糟糕的天气",""],
+    ["edge","/edʒ/","n.","边缘","edgy adj.紧张的；edged adj.有刃的","","We stood at the edge of the cliff and watched the waves.","我们站在悬崖边缘看海浪。","the edge of sth ……的边缘；at the edge of 在……边；on edge 紧张不安；take the edge off 减弱",""],["on the edge of","","","在……边缘；某事快要发生（尤指不好的事）","注意：on the edge of 可指空间边缘，也可指状态即将发生","","Several species here are on the edge of extinction.","这里有几个物种濒临灭绝。","on the edge of the cliff 在悬崖边；on the edge of the town 在城镇边缘；on the edge of extinction 濒临灭绝；on the edge of tears 快要哭出来",""],["barrel","/ˈbærəl/","n.","桶","barrel 也可作动词“飞速行驶”","","An empty barrel was floating towards the rocks.","一个空桶正漂向礁石。","a wooden barrel 木桶；a barrel of oil 一桶油；barrels of water 一桶桶水；over a barrel 处于被动地位",""],
+    ["curious","/ˈkjʊəriəs/","adj.","好奇的","curiosity n.好奇心；curiously adv.好奇地","","Children are naturally curious about how waves are formed.","孩子天生好奇海浪是怎样形成的。","be curious about 对……好奇；a curious look 好奇的目光；curious to know 很想知道；curious eyes 好奇的眼神",""],["observation","/ˌɒbzəˈveɪʃən/","n.","观察；观察结果","observe v.观察；observer n.观察者","","Years of observation taught the sailor to read the sky.","多年的观察让这位水手学会了看天。","make observations 进行观察；under observation 受到观察；observation of sth 对……的观察；scientific observation 科学观察",""],["equal","/ˈiːkwəl/","adj.","相等的；相同的","equally adv.同样地；equality n.平等；equate v.同等看待","","The two waves were almost equal in height.","两个浪的高度几乎相等。","be equal to 与……相等，能胜任；equal rights 平等的权利；of equal size 大小相同；without equal 无与伦比",""],
+    ["extent","/ɪkˈstent/","n.","面积；长度；范围；程度","extend v.延伸；extensive adj.广阔的","","Scientists are still measuring the extent of the damage.","科学家仍在测量损害的严重程度。","to some extent 在一定程度上；to a large extent 在很大程度上；the extent of sth ……的范围；a vast extent of land 大片土地",""],["tube","/tjuːb/","n.","圆管，管子；（伦敦）地铁","tubular adj.管状的；the tube 特指伦敦地铁","","The water was pushed up through a long tube.","水通过一根长管子被压了上来。","a glass tube 玻璃管；a tube of toothpaste 一管牙膏；travel by tube 乘地铁；a test tube 试管",""],["measure","/ˈmeʒə/","vt.","估量，衡量；测量","measurement n.测量；measure n.措施，尺度","","Researchers measure the waves with special instruments.","研究人员用专门的仪器测量海浪。","measure the height 测量高度；measure sth in metres 以米为单位测量；take measures to 采取措施；measure up to 达到……标准",""],
+    ["operation","/ˌɒpəˈreɪʃən/","n.","行动，活动；手术；操作","operate v.操作，动手术；operator n.操作员","","The rescue operation continued through the whole night.","救援行动持续了一整夜。","a rescue operation 救援行动；have an operation 做手术；in operation 在运行中；the operation of sth ……的操作",""],["overseas","/ˌəʊvəˈsiːz/","adv.","在海外，在国外","overseas 也可作形容词“海外的”；abroad adv.在国外","","The volunteers came from overseas to help after the flood.","洪水过后，来自海外的志愿者来帮忙。","study overseas 留学；go overseas 出国；overseas students 海外学生；live overseas 住在国外",""],["site","/saɪt/","n.","场所，地点","辨析：site 与 sight（视力、景象）同音不同义；website 指网站","","Rescue teams searched the site of the landslide all day.","救援队整天在滑坡现场搜寻。","the site of sth ……的地点；a building site 建筑工地；on site 在现场；a disaster site 灾难现场",""],
+    ["process","/ˈprəʊses/","n.","过程，进程","process v.加工；proceed v.继续进行","","Rebuilding the village is a slow process.","重建村庄是一个缓慢的过程。","in the process 在此过程中；the process of sth ……的过程；a slow process 缓慢的过程；in the process of 正在……",""],["battle","/ˈbætl/","n.","较量，竞争；斗争；战斗","battle v.斗争；battleground n.战场","","The village fought a long battle against the flood.","这个村庄与洪水进行了长期斗争。","fight a battle 作战；a battle against 与……的斗争；win the battle 赢得战斗；a losing battle 徒劳的挣扎",""],["duty","/ˈdjuːti/","n.","职责，义务；责任","dutiful adj.尽职的；duty-free adj.免税的","","It is our duty to protect the wildlife in this area.","保护这一地区的野生动植物是我们的职责。","on duty 值班；a duty to do 做……的义务；do one's duty 尽职责；a sense of duty 责任感",""],
+    ["suffering","/ˈsʌfərɪŋ/","n.","（肉体或精神上的）痛苦；折磨","suffer v.遭受；sufferer n.受苦者","","The earthquake brought great suffering to thousands of families.","地震给数千个家庭带来巨大苦难。","end the suffering 结束痛苦；human suffering 人类的苦难；suffering from 遭受……之苦；years of suffering 多年的苦难",""],["conduct","/kənˈdʌkt/","vt.","实施；进行；执行 vi. & vt. 指挥","注意：作名词时读 /ˈkɒndʌkt/，意为“行为”；conductor n.指挥，售票员","","Scientists conducted a survey on how people help animals.","科学家就人们如何帮助动物做了一项调查。","conduct a study 进行研究；conduct an experiment 做实验；conduct an interview 进行采访；conduct oneself 举止得体",""],["protection","/prəˈtekʃən/","n.","保护；防护","protect v.保护；protective adj.保护的；protector n.保护者","","The new law gives stronger protection to wild animals.","新法律给予野生动物更强的保护。","environmental protection 环境保护；protection from ……的防护；under the protection of 在……保护下；wildlife protection 野生动植物保护",""],
+    ["lamp","/læmp/","n.","灯","lamplight n.灯光；lamp 指“灯具”，light 指“光”","","A single lamp lit the room while the storm passed.","风暴过境时，一盏灯照亮了房间。","a table lamp 台灯；turn on the lamp 开灯；a street lamp 路灯；by the lamp 在灯下",""],["nearby","/ˈnɪəbaɪ/","adv.","附近","nearby 也可作形容词；near prep.靠近；近义 close by","","Volunteers from nearby towns came to help at once.","附近城镇的志愿者立刻赶来帮忙。","nearby 在附近；a nearby village 附近的村庄；sit nearby 坐在旁边；nearby residents 附近居民",""],["breathe","/briːð/","vi. & vt.","呼吸","breath n.呼吸；breathless adj.上气不接下气的","","It was hard to breathe in the thick smoke.","浓烟中难以呼吸。","breathe deeply 深呼吸；breathe in 吸气；breathe out 呼气；hard to breathe 难以呼吸",""],
+    ["breathe in","","","吸气","相关表达：breathe out 呼气；take a deep breath 深呼吸","","Breathe in slowly and count to four.","慢慢吸气，数到四。","breathe in deeply 深吸一口气；breathe in fresh air 吸入新鲜空气；breathe in and out 吸气和呼气；breathe in smoke 吸入烟雾",""],["dust","/dʌst/","n.","灰尘；尘埃","dusty adj.满是灰尘的；dust 也可作动词“掸灰”","","The dry wind brought a thick cloud of dust across the plain.","干风把厚厚的尘土吹过平原。","a cloud of dust 一片尘土；dust storm 沙尘暴；covered with dust 布满灰尘；dust particles 灰尘颗粒",""],["run out","","","用完；耗尽","辨析：run out 主语是被用尽的东西；run out of 主语是人，后接用尽的东西","","Their water ran out on the third day in the desert.","在沙漠的第三天，他们的水用完了。","run out of water 水用完了；run out of time 时间用完；run out of money 钱花完了；supplies are running out 补给正耗尽",""],
+    ["rescue","/ˈreskjuː/","n. & vt.","营救；救援","rescuer n.救援者；rescue 为规则动词，rescued, rescuing","","The rescue team saved twelve people from the flooded houses.","救援队从被淹的房屋中救出十二人。","rescue sb from 从……救出某人；a rescue team 救援队；come to sb's rescue 前来营救某人；a rescue operation 救援行动",""],["vehicle","/ˈviːɪkəl/","n.","交通工具，车辆","vehicular adj.车辆的；vehicle 也喻指“（表达思想的）媒介”","","Heavy vehicles could not reach the village after the landslide.","滑坡后重型车辆无法到达村里。","a rescue vehicle 救援车辆；motor vehicles 机动车；a vehicle for sth ……的手段；by vehicle 乘车",""],["trap","/træp/","vt.","困住；使陷于危险中","trapped adj.被困的；trap 也可作名词“陷阱”","","Two climbers were trapped by the snow for a whole night.","两名登山者被大雪困了整夜。","be trapped in 被困在……；trap sb in 把某人困在；trap animals 捕捉动物；a trap 陷阱",""],
+    ["attempt","/əˈtempt/","n. & vt.","努力，尝试，企图","attempted adj.未遂的；attempt 后接不定式，不接动名词","","Their first attempt to reach the top failed.","他们第一次登顶的尝试失败了。","attempt to do sth 试图做某事；make an attempt 尝试；at the first attempt 第一次尝试就；an attempt at sth 对……的尝试",""],["interrupt","/ˌɪntəˈrʌpt/","vi. & vt.","打断讲话","interruption n.打断；interruptive adj.打断的","","Please do not interrupt while the guide is speaking.","导游讲话时请不要打断。","interrupt sb 打断某人；interrupt a meeting 中断会议；sorry to interrupt 抱歉打断一下；be interrupted by 被……打断",""],["death","/deθ/","n.","死，死亡","die v.死；dead adj.死的；dying adj.垂死的","","The flood caused the death of many animals in the valley.","洪水造成山谷里许多动物死亡。","the death of sb 某人的死；cause death 导致死亡；to death 极度；put sb to death 处死",""],
+    ["loss","/lɒs/","n.","丧失；死亡","lose v.失去；lost adj.丢失的；loss 为名词，注意拼写","","The loss of their home was hard for the whole family.","失去家园对这家人来说很难接受。","the loss of sth ……的丧失；suffer a loss 遭受损失；at a loss 不知所措；loss of life 生命损失",""],["damage","/ˈdæmɪdʒ/","n.","伤害，损伤，损害","辨析：damage 指对物的损坏；伤害人用 hurt 或 injure","","The storm did serious damage to the crops.","风暴对庄稼造成严重损害。","cause damage to 对……造成损害；do damage 造成破坏；serious damage 严重损害；damage to sth 对……的损害",""],["explorer","/ɪkˈsplɔːrə/","n.","探险者；勘察者","explore v.探险；exploration n.探索","","The explorer spent two years crossing the ice.","这位探险者花了两年时间穿越冰原。","a polar explorer 极地探险者；a famous explorer 著名探险家；an explorer of sth ……的探索者；space explorers 太空探索者",""],
+    ["preparation","/ˌprepəˈreɪʃən/","n.","预备，准备","prepare v.准备；preparatory adj.准备的","","Their preparation for the journey took six months.","他们为这次旅行准备了六个月。","in preparation for 为……做准备；make preparations 做准备；preparation work 准备工作；without preparation 毫无准备",""],["sledge","/sledʒ/","n.","雪橇","相关表达：sled n.小雪橇（美式）；sleigh n.马拉雪橇","","They loaded the sledge with food and tents.","他们把食物和帐篷装上雪橇。","pull a sledge 拉雪橇；by sledge 乘雪橇；a dog sledge 狗拉雪橇；sledge tracks 雪橇痕迹",""],["ski","/skiː/","n.","滑雪板 vi. 滑雪","skier n.滑雪者；skiing n.滑雪运动","","They learned to ski before they set off for the pole.","出发去极地前他们学会了滑雪。","a pair of skis 一副滑雪板；go skiing 去滑雪；ski down 滑下；ski resort 滑雪胜地",""],
+    ["captain","/ˈkæptɪn/","n.","上校；队长；组长","captaincy n.队长职位；captain 也可作动词“担任队长”","","He was chosen as captain of the expedition.","他被选为探险队的队长。","the captain of the team 队长；captain of the ship 船长；an army captain 陆军上尉；captain the team 担任队长",""],["polar","/ˈpəʊlə/","adj.","极地的，地极的","pole n.极点；polarity n.两极；反义 tropical adj.热带的","","Temperatures in the polar regions are falling fast.","极地地区的气温正在快速下降。","the polar region 极地地区；polar ice 极地冰层；polar bear 北极熊；polar climate 极地气候",""],["base","/beɪs/","n.","基地，大本营；基础 vt. 以……为基地","basic adj.基本的；basis n.基础；based adj.以……为基地的","","They set up their base camp three kilometres from the coast.","他们在离海岸三公里处建立了大本营。","a base camp 大本营；set up a base 建立基地；be based on 以……为基础；base sth on 把……建立在……上",""],
+    ["anxiously","/ˈæŋkʃəsli/","adv.","焦虑地；不安地","anxious adj.焦虑的；anxiety n.焦虑","","The families waited anxiously for news from the expedition.","家属们焦急地等待探险队的消息。","wait anxiously 焦急地等待；ask anxiously 不安地问；look anxiously at 焦虑地看着；anxiously await 焦急等候",""],["break down","","","停止运转，出故障","相关表达：break out 爆发；break up 分手，解散；break into 闯入","","Their radio broke down when the temperature dropped below minus forty.","气温降到零下四十度时，他们的无线电坏了。","the car broke down 车抛锚了；break down suddenly 突然出故障；break down on the way 途中抛锚；break down 也可指“崩溃”",""],["ambition","/æmˈbɪʃən/","n.","抱负，雄心；追求，夙愿","ambitious adj.有雄心的；ambitiously adv.雄心勃勃地","","His ambition was to be the first to reach the South Pole.","他的抱负是成为第一个到达南极点的人。","achieve one's ambition 实现抱负；a lifelong ambition 一生的夙愿；full of ambition 雄心勃勃；one's ambition to do 做……的雄心",""],
+    ["solid","/ˈsɒlɪd/","adj.","连续的，不间断的；固体的，坚硬的","solidity n.坚固；solidly adv.坚固地；solid n.固体","","They walked for five solid days without a rest.","他们连续走了五天没有休息。","solid ice 坚冰；two solid weeks 连续两周；a solid foundation 坚实的基础；solid evidence 确凿的证据",""],["exploration","/ˌekspləˈreɪʃən/","n.","探险；探索","explore v.探索；explorer n.探险者；exploratory adj.探索性的","","Polar exploration was extremely dangerous a century ago.","一个世纪前极地探险极其危险。","space exploration 太空探索；polar exploration 极地探险；the exploration of sth 对……的探索；a journey of exploration 探索之旅",""],["cheerful","/ˈtʃɪəfəl/","adj.","高兴的，兴高采烈的","cheer v.& n.欢呼；cheerfully adv.高兴地","","Despite the cold, the team stayed cheerful.","尽管严寒，队员们依然情绪高昂。","a cheerful voice 愉快的声音；feel cheerful 感到高兴；cheerful colours 明快的颜色；keep cheerful 保持乐观",""],
+    ["gear","/gɪə/","n.","成套服装","gear 也指“齿轮”；相关表达：equipment n.装备","","They packed their cold-weather gear into two bags.","他们把御寒装备装进两个包里。","warm gear 保暖装备；climbing gear 登山装备；in gear 处于正常状态；gear up for 为……做准备",""],["prove","/pruːv/","vt.","证明；证实","proof n.证据；proven adj.被证实的；prove to be 后接形容词或名词","","The journey proved that people can survive in the extreme cold.","这次旅行证明人能在极寒中生存。","prove that... 证明……；prove to be 证明是；prove sb wrong 证明某人错了；it is proved that... 已证实……",""],["distant","/ˈdɪstənt/","adj.","久远的；遥远的","distance n.距离；distantly adv.遥远地","","They could see a distant light across the ice.","他们能看到冰原远处的一点光。","a distant country 遥远的国家；in the distant past 在久远的过去；a distant sound 远处的声音；distant relatives 远亲",""],
+    ["continent","/ˈkɒntɪnənt/","n.","洲，大洲；大陆","continental adj.大陆的；continent 与 island n.岛 相对","","The Antarctic continent is covered with ice all year round.","南极大陆终年覆盖着冰层。","the Antarctic continent 南极大陆；across the continent 横跨大陆；a continent of ……的大陆；continental climate 大陆性气候",""],["dissuade","/dɪˈsweɪd/","vt.","劝阻","persuade v.说服（反义）；dissuasion n.劝阻","","His friends tried to dissuade him from making the trip.","朋友们试图劝他放弃这次旅行。","dissuade sb from doing 劝阻某人做某事；try to dissuade 试图劝阻；dissuade sb against sth 劝某人不要……；be dissuaded 被劝住",""],["tent","/tent/","n.","帐篷","tented adj.帐篷式的；相关表达：camp n.营地","","They put up the tent before the wind grew stronger.","风变大之前他们搭好了帐篷。","put up a tent 搭帐篷；sleep in a tent 睡帐篷；a tent pole 帐篷杆；pack up the tent 收起帐篷",""],
+    ["tale","/teɪl/","n.","故事","辨析：tale 多指虚构故事；story 更通用；tell tales 还有“告状”之意","","He later wrote a tale about their journey across the ice.","后来他写了一个关于他们穿越冰原的故事。","tell a tale 讲故事；a tale of sth 关于……的故事；fairy tale 童话；a tall tale 荒诞的故事",""],["honesty","/ˈɒnəsti/","n.","坦诚；诚实，正直","honest adj.诚实的；honestly adv.诚实地","","In all honesty, they were lucky to come back alive.","说实话，他们能活着回来很幸运。","in all honesty 说实话；value honesty 看重诚实；honesty with sb 对某人坦诚；a man of honesty 诚实的人",""],["sincerity","/sɪnˈserəti/","n.","真诚，真挚，诚实","sincere adj.真诚的；sincerely adv.真诚地","","She thanked the rescue team with great sincerity.","她极其真诚地感谢救援队。","with sincerity 真诚地；the sincerity of sth ……的真诚；speak with sincerity 真诚地说；a look of sincerity 真诚的神情",""],
+    ["bravery","/ˈbreɪvəri/","n.","勇气；勇敢的行为","brave adj.勇敢的；bravely adv.勇敢地","","The captain's bravery saved the whole team.","队长的勇敢救了全队。","show bravery 表现勇敢；a medal for bravery 勇敢奖章；with bravery 勇敢地；the bravery of sb 某人的勇气",""],["brochure","/ˈbrəʊʃə/","n.","小册子","相关表达：leaflet n.传单；pamphlet n.小册子","","The brochure explains what to do during an earthquake.","这本小册子说明了地震时该怎么做。","a travel brochure 旅游手册；a brochure about sth 关于……的小册子；hand out brochures 发放小册子；read a brochure 读手册",""],["shelter","/ˈʃeltə/","n.","避难所","shelter v.庇护；sheltered adj.受保护的","","When the shaking started, they ran to a shelter.","晃动开始时，他们跑向避难所。","take shelter 躲避；a shelter from the rain 避雨处；an emergency shelter 应急避难所；shelter for animals 动物收容所",""],
+    ["aftershock","/ˈɑːftəʃɒk/","n.","（地震的）余震","构词：after + shock；相关表达：earthquake n.地震","","Several aftershocks followed the main earthquake.","主震之后又发生了几次余震。","a strong aftershock 强烈余震；aftershocks continue 余震不断；after the aftershock 余震之后；several aftershocks 多次余震",""],["observe","/əbˈzɜːv/","vt.","观察；注意","observation n.观察；observer n.观察者","","Observe the cracks in the wall after an earthquake.","地震后要注意墙上的裂缝。","observe sth carefully 仔细观察；observe that... 注意到……；observe sb doing 看到某人在做；observe rules 遵守规则",""],["metal","/ˈmetl/","n.","金属","metallic adj.金属的；metal 作材料名不可数","","Do not stand under metal objects during a storm.","雷雨时不要站在金属物品下面。","a piece of metal 一块金属；heavy metal 重金属；metal doors 金属门；made of metal 由金属制成",""],
+    ["varied","/ˈveəriəd/","adj.","各种各样的，形形色色的","vary v.变化；various adj.不同的；variety n.多样性","","The island has a varied landscape, from beaches to mountains.","这个岛地貌多样，从海滩到高山都有。","a varied diet 多样的饮食；varied interests 广泛的兴趣；a varied landscape 多变的地貌；varied experiences 各种经历",""],["scary","/ˈskeəri/","adj.","可怕的，恐怖的","scare v.惊吓；scared adj.害怕的；scary 多指事物令人害怕","","The dark cave looked scary to the children.","那个黑漆漆的洞对孩子来说很可怕。","a scary story 恐怖故事；feel scary 令人害怕；a scary situation 可怕的情形；scary animals 吓人的动物",""],["harmless","/ˈhɑːmləs/","adj.","无害的","harm n.& v.伤害；harmful adj.有害的","","Most of the insects in the cave are harmless.","洞里的昆虫大多无害。","harmless animals 无害的动物；be harmless to 对……无害；a harmless habit 无害的习惯；seem harmless 看似无害",""],
+    ["skiing","/ˈskiːɪŋ/","n.","滑雪运动","ski v.滑雪 n.滑雪板；skier n.滑雪者","","Skiing in the mountains is popular in winter.","冬季在山里滑雪很受欢迎。","go skiing 去滑雪；skiing lessons 滑雪课；a skiing holiday 滑雪假期；cross-country skiing 越野滑雪",""],["originality","/ˌɔːrɪdʒəˈnæləti/","n.","独创性；创造力","original adj.原始的，独创的；origin n.起源；originate v.起源","","Her story about the river shows real originality.","她关于这条河的故事显示出真正的独创性。","show originality 表现独创性；lack originality 缺乏独创性；the originality of sth ……的独创性；full of originality 充满创意",""],["disappearance","/ˌdɪsəˈpɪərəns/","n.","消亡；消失","disappear v.消失；appear v.出现；appearance n.外貌","","The disappearance of the wetlands worries local people.","湿地的消失让当地人担忧。","the disappearance of sth ……的消失；mysterious disappearance 神秘消失；gradual disappearance 逐渐消失；the disappearance of species 物种消亡",""]
+  ]},
+  6:{name:"The Admirable",cn:"令人敬佩的人",icon:"🏅",words:[
+    ["admirable","/ˈædmərəbəl/","adj.","令人钦佩的；极其出色的","admire v.钦佩；admiration n.钦佩；admirably adv.出色地","","Her work with sick children is truly admirable.","她为生病儿童所做的工作真令人钦佩。","an admirable person 令人钦佩的人；admirable courage 令人敬佩的勇气；an admirable achievement 出色的成就；truly admirable 真正令人钦佩的",""],["admire","/ədˈmaɪə/","vt.","钦佩；欣赏","admiration n.钦佩；admiring adj.赞赏的","","I admire her for never giving up when things were hard.","我钦佩她在困难时从不放弃。","admire sb for sth 因某事钦佩某人；admire the view 欣赏风景；greatly admire 十分钦佩；admire one's courage 钦佩某人的勇气",""],["career","/kəˈrɪə/","n.","职业，事业","相关表达：career 指长期职业，job 指具体工作，profession 指专业职业","","She began her career as a village doctor at twenty-three.","她二十三岁开始当乡村医生。","a career in sth 在……领域的职业；start one's career 开始职业生涯；career choice 职业选择；a successful career 成功的事业",""],
+    ["put out fires","","","灭火","相关表达：put out 还可指“熄灭（灯、烟）”；firefighter n.消防员","","Firefighters put out fires and save people from burning buildings.","消防员灭火并从着火的建筑中救人。","put out a fire 扑灭一场火；firefighters put out fires 消防员灭火；help put out the fire 帮忙灭火；the fire was put out 火被扑灭",""],["cure","/kjʊə/","vt.","治好（疾病）；治愈 n. 疗法","curable adj.可治愈的；辨析：cure 强调治愈，treat 强调治疗过程","","The new drug has cured hundreds of patients.","这种新药治愈了数百名病人。","cure sb of sth 治好某人的病；cure a disease 治愈疾病；a cure for sth ……的治疗方法；find a cure 找到疗法",""],["fight for ...","","","努力争取，为……斗争","相关表达：fight against 与……斗争；fight over 为……争吵","","She has fought for women's education all her life.","她一生都在为女性受教育权而奋斗。","fight for freedom 为自由而战；fight for justice 为公正而斗争；fight for one's rights 争取自己的权利；fight for a better life 为更好的生活奋斗",""],
+    ["justice","/ˈdʒʌstɪs/","n.","公平，公正","just adj.公正的；unjust adj.不公正的；justify v.证明……正当","","He spent his life working for justice and equality.","他毕生为公正与平等而努力。","fight for justice 为公正而斗争；social justice 社会公正；do justice to 公平对待；bring sb to justice 将某人绳之以法",""],["generation","/ˌdʒenəˈreɪʃən/","n.","一代（人）","generate v.产生；generous adj.慷慨的（形近但义异）","","Her story has inspired a whole generation of young doctors.","她的故事激励了整整一代年轻医生。","the younger generation 年轻一代；generation gap 代沟；from generation to generation 世代相传；a generation of sth 一代……",""],["reform","/rɪˈfɔːm/","n.","改革；改进","reformer n.改革者；reform v.改革；形近：perform v.表演","","He called for reform in the way villagers were treated.","他呼吁改革村民所受的待遇。","social reform 社会改革；carry out reforms 进行改革；reform of sth ……的改革；economic reform 经济改革",""],
+    ["remarkable","/rɪˈmɑːkəbəl/","adj.","不寻常的；显著的；非凡的","remark n.评论 v.评论；remarkably adv.非常","","What is remarkable is that she did all this without any money.","了不起的是她做这一切时身无分文。","a remarkable achievement 非凡的成就；remarkable progress 显著进步；be remarkable for 因……而引人注目；a remarkable woman 了不起的女性",""],["mankind","/mænˈkaɪnd/","n.","人类","注意：mankind 为不可数名词，谓语用单数；相关表达：humanity n.人类","","He believed his discovery would help all mankind.","他相信自己的发现会造福全人类。","the whole of mankind 全人类；benefit mankind 造福人类；the history of mankind 人类历史；a service to mankind 对人类的贡献",""],["intelligent","/ɪnˈtelɪdʒənt/","adj.","聪敏的；有智慧的","intelligence n.智力，情报；intelligently adv.聪明地","","She was intelligent enough to see the problem at once.","她很聪明，立刻看出了问题。","an intelligent student 聪明的学生；highly intelligent 非常聪明；intelligent design 智能设计；intelligent enough to 聪明得足以",""],
+    ["generous","/ˈdʒenərəs/","adj.","无私的；慷慨的；大方的","generosity n.慷慨；generously adv.慷慨地","","A generous farmer gave the travellers food and a bed.","一位慷慨的农民给旅行者提供食物和床。","be generous with 在……上大方；a generous gift 慷慨的礼物；generous to sb 对某人大方；a generous heart 宽厚的心",""],["have ... in mind","","","心里已有……","相关表达：bear sth in mind 牢记；change one's mind 改变主意","","Do you have anyone in mind for the job?","这个岗位你心里有人选了吗？","have sth in mind 心里想着某事；have sb in mind for 考虑让某人做；keep sth in mind 记住某事；with sth in mind 怀着……的想法",""],["evil","/ˈiːvəl/","n.","邪恶之事；祸害 adj. 邪恶的","evilly adv.邪恶地；反义 good n.善","","She never stopped fighting the evil of discrimination.","她从未停止与歧视这一祸害作斗争。","fight against evil 与邪恶斗争；an evil plan 邪恶的计划；return evil for evil 以恶报恶；the evils of sth ……的祸害",""],
+    ["creatively","/kriˈeɪtɪvli/","adv.","创造性地；有创造力地","creative adj.创造性的；create v.创造；creativity n.创造力","","He solved the water problem creatively with a simple pipe.","他用一根简单的管子有创意地解决了供水问题。","think creatively 创造性地思考；work creatively 有创意地工作；solve problems creatively 创造性地解决问题；use sth creatively 有创意地使用",""],["mosquito","/məˈskiːtəʊ/","n.","蚊子","注意：复数 mosquitoes 或 mosquitos；相关表达：malaria n.疟疾","","Mosquitoes spread malaria in many hot countries.","蚊子在许多炎热国家传播疟疾。","a mosquito bite 蚊子叮咬；mosquito net 蚊帐；mosquitoes spread disease 蚊子传播疾病；be bitten by a mosquito 被蚊叮",""],["apart","/əˈpɑːt/","adj. & adv.","分开；散开","apartness n.分离；相关表达：apartment n.公寓","","The two villages are twenty kilometres apart.","这两个村子相距二十公里。","live apart 分开住；fall apart 崩溃，散架；tell apart 分辨；take apart 拆开",""],
+    ["apart from ...","","","除……之外","辨析：apart from 可相当于 except（排除）或 besides（包含），取决于语境","","Apart from a small fever, the child was completely healthy.","除了有点低烧，这孩子完全健康。","apart from sth 除……之外；apart from that 除此之外；apart from doing 除了做……；apart from the cost 除费用之外",""],["drug","/drʌg/","n.","药物，药材；毒品","druggist n.药剂师；medicine 多指内服药，drug 更广","","The drug was first made from a plant grown in the mountains.","这种药最初由山里的一种植物制成。","take a drug 服药；a new drug 新药；drug abuse 滥用毒品；drug companies 制药公司",""],["effective","/ɪˈfektɪv/","adj.","有效的，产生预期效果的","effect n.效果；effectively adv.有效地；辨析：effective 强调有效，efficient 强调高效","","The treatment proved highly effective against the disease.","这种疗法对该病非常有效。","an effective medicine 有效的药；effective at doing 在做……方面有效；highly effective 非常有效；effective measures 有效措施",""],
+    ["female","/ˈfiːmeɪl/","adj.","女（性）的","相关表达：male adj.男的；female 也可作名词“女性”","","She became the first female professor at that university.","她成为那所大学的第一位女教授。","a female doctor 女医生；female students 女学生；a female scientist 女科学家；the female population 女性人口",""],["stage","/steɪdʒ/","n.","舞台；阶段","staging n.舞台演出；stage 也可作动词“上演”","","At this stage, the research was only an idea.","在这个阶段，这项研究还只是一个想法。","at this stage 在这个阶段；the early stages 早期阶段；on stage 在台上；stage by stage 逐步地",""],["award","/əˈwɔːd/","vt.","授予；给予","award n.奖项；辨析：award 授予，reward 酬谢，prize 奖赏","","She was awarded a medal for her medical work.","她因医疗工作被授予奖章。","award sb sth 授予某人某物；win an award 获奖；an award for sth 因……获奖；award a prize 颁发奖金",""],
+    ["committee","/kəˈmɪti/","n.","委员会","注意：committee 作整体时谓语用单数，强调成员时可用复数","","The committee decided to give her the prize.","委员会决定把奖颁给她。","a committee meeting 委员会会议；the committee on sth ……委员会；set up a committee 成立委员会；a member of the committee 委员会成员",""],["honour","/ˈɒnə/","n.","荣誉 vt. 感到荣幸","honourable adj.光荣的；美式拼写 honor","","It is a great honour to work with such a doctor.","能与这样的医生共事是极大的荣幸。","an honour to do 做……是荣幸；in honour of 为向……表示敬意；have the honour of 有幸……；be honoured with 被授予",""],["recognition","/ˌrekəgˈnɪʃən/","n.","表彰；赞扬","recognize v.认出，承认；recognizable adj.可辨认的","","She finally received recognition for forty years of hard work.","她的四十年辛勤工作终于受到表彰。","receive recognition 受到表彰；public recognition 公众认可；in recognition of 为表彰……；gain recognition 获得认可",""],
+    ["academy","/əˈkædəmi/","n.","研究院；学会","academic adj.学术的 n.学者；academician n.院士","","The academy gave her its highest prize for medicine.","研究院授予她最高医学奖。","the Academy of Sciences 科学院；a military academy 军事学院；enter an academy 进入学院；a member of the academy 学会会员",""],["gain","/geɪn/","vt.","获得，赢得，取得；受益 n. 好处；利益","gainful adj.有收益的；辨析：gain 强调逐步获得，get 最通用","","She gained valuable experience while working in the village.","她在村里工作时获得了宝贵经验。","gain experience 获得经验；gain weight 增重；gain from 从……中受益；no gain without pain 没有付出就没有收获",""],["establish","/ɪˈstæblɪʃ/","vt.","建立，设立","establishment n.建立，机构；established adj.已确立的","","She established a small clinic for the poorest families.","她为最贫困的家庭建立了一个小诊所。","establish a school 建立学校；establish contact with 与……建立联系；establish that... 证实……；be established in 在……建立",""],
+    ["chemical","/ˈkemɪkəl/","n.","化学品 adj. 化学的","chemistry n.化学；chemist n.化学家，药剂师","","They discovered the chemical that could kill the disease.","他们发现了能杀死这种病的化学物质。","chemicals in the lab 实验室里的化学品；a chemical reaction 化学反应；chemical industry 化学工业；harmful chemicals 有害化学物质",""],["herb","/hɜːb/","n.","药草","herbal adj.草药的；herbs 为可数名词","","Villagers had used this herb for fever for centuries.","村民们用这种药草治发烧已有几百年。","a medical herb 药草；herbal medicine 草药；grow herbs 种植药草；a herb garden 药草园",""],["literature","/ˈlɪtrətʃə/","n.","文献资料；著述；文学","literary adj.文学的；literate adj.识字的","","She searched the old literature for a cure.","她在旧文献中寻找疗法。","scientific literature 科学文献；English literature 英国文学；the literature on sth 关于……的文献；read literature 阅读文献",""],
+    ["recipe","/ˈresɪpi/","n.","处方；秘诀","注意：recipe 与 receipt n.收据 形近；本义为“烹调法”","","Hard work and curiosity were her recipe for success.","勤奋和好奇是她成功的秘诀。","a recipe for sth ……的秘诀；a recipe for disaster 招致灾难的做法；try a recipe 试一个方子；the recipe for success 成功的秘诀",""],["limited","/ˈlɪmɪtɪd/","adj.","有限的","limit v.& n.限制；limitless adj.无限的；limiting adj.限制性的","","With limited resources, she had to be creative.","资源有限，她只得想办法创新。","limited resources 有限的资源；limited time 有限的时间；be limited to 限于……；a limited number of 数量有限的",""],["resource","/rɪˈzɔːs/","n.","物力，资源","resourceful adj.足智多谋的；resources 常用复数","","The village had few medical resources.","这个村子医疗资源很少。","natural resources 自然资源；limited resources 有限资源；resource sharing 资源共享；a resource for sth ……的来源",""],
+    ["staff","/stɑːf/","n.","全体职员，员工","注意：staff 为集合名词，谓语可单可复；相关表达：employee n.雇员","","The hospital staff all respected her.","医院全体员工都敬重她。","a member of staff 一名员工；medical staff 医护人员；staff training 员工培训；on the staff 在职",""],["eventually","/ɪˈventʃuəli/","adv.","最终；终于","eventual adj.最终的；辨析：eventually 强调结果，finally 强调顺序","","After many failures, she eventually found the right formula.","经过多次失败，她最终找到了正确的配方。","eventually become 最终成为；eventually succeed 终于成功；eventually find 终于找到；sooner or later eventually 迟早",""],["come across","","","偶然发现；偶遇","相关表达：run into 偶遇；come up with 想出","","She came across an old report on the plant in a library.","她在图书馆偶然发现一份关于这种植物的旧报告。","come across an old book 偶然发现一本旧书；come across sb 偶遇某人；come across a problem 遇到问题；come across as 给人……印象",""],
+    ["promising","/ˈprɒmɪsɪŋ/","adj.","大有希望的","promise v.& n.承诺；promisingly adv.有希望地","","The early results were promising.","早期的结果很有希望。","a promising young doctor 有前途的年轻医生；a promising result 有希望的结果；a promising start 良好的开端；look promising 看起来有希望",""],["fame","/feɪm/","n.","名声，名誉","famous adj.著名的；famed adj.有名的","","She cared little for fame and worked until the end.","她不太在乎名声，一直工作到最后。","rise to fame 成名；international fame 国际声望；fame and fortune 名利；seek fame 追求名声",""],["renowned","/rɪˈnaʊnd/","adj.","著名的，有名望的","renown n.名望；辨析：renowned 比 famous 更正式","","The hospital became renowned for its work on malaria.","这家医院因疟疾研究而闻名。","be renowned for 因……而著名；a renowned scientist 著名科学家；world-renowned 世界闻名的；renowned as 作为……而闻名",""],
+    ["despite","/dɪˈspaɪt/","prep.","尽管；虽然","辨析：despite 后接名词或动名词；although 后接句子；in spite of 与 despite 同义","","Despite her poor health, she continued her research.","尽管身体不好，她继续做研究。","despite the rain 尽管下雨；despite doing 尽管做了；despite oneself 不由自主地；despite all this 尽管如此",""],["wisdom","/ˈwɪzdəm/","n.","知识，学问；智慧","wise adj.明智的；wisely adv.明智地","","She had the wisdom to listen to the villagers.","她很明智，懂得倾听村民的话。","the wisdom of sth ……的智慧；a man of wisdom 有智慧的人；words of wisdom 金玉良言；medical wisdom 医学智慧",""],["potential","/pəˈtenʃəl/","n.","潜力；可能性","potentially adv.潜在地；potential 也可作形容词“潜在的”","","The plant had great potential as a medicine.","这种植物作为药材大有潜力。","have potential 有潜力；the potential of sth ……的潜力；realise one's potential 发挥潜力；potential danger 潜在危险",""],
+    ["advance","/ədˈvɑːns/","n.","发展；进步","advanced adj.先进的；advancement n.进步","","Her work led to major advances in treating the disease.","她的工作带来了该病治疗的重大进步。","medical advances 医学进步；make an advance 取得进展；in advance 提前；advance in sth 在……方面的进步",""],["integrate","/ˈɪntɪgreɪt/","vi. & vt.","（使）结合；（使）成为一体","integration n.整合；integrated adj.综合的","","She integrated village wisdom with modern medicine.","她把乡村经验与现代医学结合起来。","integrate into 融入……；integrate A with B 把 A 与 B 结合起来；integrate traditional and modern medicine 结合中西医；be integrated 融为一体",""],["pick out","","","挑选","相关表达：pick up 捡起，接人；pick on 挑剔","","She picked out a simple dress for the ceremony.","她为典礼挑了一条朴素的裙子。","pick out a dress 挑选一条裙子；pick out the best 挑出最好的；pick out details 分辨细节；pick sb out 认出某人",""],
+    ["independence","/ˌɪndɪˈpendəns/","n.","独立","independent adj.独立的；depend v.依赖","","The country gained independence in 1947.","这个国家于 1947 年获得独立。","gain independence 获得独立；independence from ……的独立；a declaration of independence 独立宣言；financial independence 经济独立",""],["peaceful","/ˈpiːsfəl/","adj.","和平的，没有暴力的","peace n.和平；peacefully adv.和平地","","He believed change could come through peaceful means.","他相信改变可以通过和平手段实现。","a peaceful protest 和平抗议；a peaceful solution 和平解决；peaceful means 和平手段；in peace 平静地",""],["protest","/ˈprəʊtest/","n. & vi.","& vt. 抗议；反对","protester n.抗议者；protest 作动词时重音后移 /prəˈtest/","","Thousands joined a peaceful protest against the new law.","数千人参加了反对新法律的和平抗议。","a protest against sth 反对……的抗议；protest about sth 对……提出抗议；in protest 以示抗议；protest at 在……抗议",""],
+    ["racial","/ˈreɪʃəl/","adj.","种族的；人种的","race n.种族；racism n.种族主义；racist n.种族主义者","","He spent his life fighting racial discrimination.","他毕生与种族歧视作斗争。","racial equality 种族平等；racial discrimination 种族歧视；racial differences 种族差异；racial justice 种族公正",""],["discrimination","/dɪˌskrɪmɪˈneɪʃən/","n.","歧视","discriminate v.歧视，区别；discriminatory adj.歧视性的","","Laws were changed to end discrimination in schools.","法律被修改以消除学校中的歧视。","racial discrimination 种族歧视；discrimination against sb 对某人的歧视；end discrimination 消除歧视；gender discrimination 性别歧视",""],["inspiring","/ɪnˈspaɪərɪŋ/","adj.","鼓舞人心的","inspire v.鼓舞；inspiration n.灵感；inspired adj.受到启发的","","His speech was short but inspiring.","他的演讲很短，却很鼓舞人心。","an inspiring speech 鼓舞人心的演讲；an inspiring story 激励人心的故事；inspiring music 振奋人心的音乐；deeply inspiring 极其鼓舞人心",""],
+    ["bar","/bɑː/","n.","铁栅；（门、窗等的）闩","barred adj.有横条的；bar 还可指“酒吧”","","He wrote his letters through the iron bars of the cell.","他隔着牢房铁栅写信。","iron bars 铁栅；behind bars 在牢里；a bar of chocolate 一块巧克力；bar the door 闩上门",""],["behind bars","","","在牢里","相关表达：in prison 在狱中；jail n.监狱","","He was kept behind bars for twenty-seven years.","他被关在牢里二十七年。","spend years behind bars 在牢里度过数年；put sb behind bars 把某人关进监狱；behind bars for sth 因……入狱；release from behind bars 出狱",""],["skin","/skɪn/","n.","皮肤","skinny adj.极瘦的；skinned adj.有……皮肤的","","People should not be judged by the colour of their skin.","人们不应仅凭肤色被评判。","dark skin 深色皮肤；skin colour 肤色；protect one's skin 保护皮肤；by the skin of one's teeth 侥幸",""],
+    ["What a shame!","","","真遗憾！","ashamed adj.羞愧的；shameful adj.可耻的","","What a shame that such a good idea was never carried out!","这么好的想法从未实施，真遗憾！","What a shame! 真遗憾！；It's a shame that... 遗憾的是……；a real shame 真可惜；shame on you 你真丢脸",""],["further","/ˈfɜːðə/","adj.","更多的，进一步","far 的比较级 farther/further；furthermore adv.此外","","For further information, visit the museum website.","欲了解详情，请访问博物馆网站。","further information 更多信息；further study 进一步研究；further away 更远；without further delay 不再拖延",""],["march","/mɑːtʃ/","n.","示威游行，抗议游行","注意：March 首字母大写指“三月”；march 也可作动词“行进”","","Thousands took part in the march for equal rights.","数千人参加了争取平等权利的游行。","a march for sth 为……的游行；take part in a march 参加游行；a peaceful march 和平游行；march on 向……进军",""],
+    ["self-evident","/ˌself ˈevɪdənt/","adj.","不证自明的；显而易见的","构词：self + evident adj.明显的；evidently adv.显然","","It is self-evident that all people should be treated equally.","人人生而平等是显而易见的。","a self-evident truth 不证自明的真理；it is self-evident that... 很明显……；self-evident fact 显而易见的事实；regard sth as self-evident 视为不言而喻",""],["judge","/dʒʌdʒ/","vi. & vt.","评价；判断","judgement n.判断；judge 也作名词“法官”","","Do not judge people by the colour of their skin.","不要以肤色评判人。","judge sb by sth 以某标准评价某人；judging by 从……判断；judge from 根据……判断；as far as I can judge 就我判断",""],["impressive","/ɪmˈpresɪv/","adj.","令人钦佩的，给人印象深刻的","impress v.使印象深刻；impression n.印象；impressively adv.令人难忘地","","It was an impressive speech that changed many minds.","那是一场改变了许多人想法的动人演讲。","an impressive speech 令人印象深刻的演讲；be impressive to sb 给某人深刻印象；an impressive growth 惊人的增长；most impressive 最令人难忘",""],
+    ["respect","/rɪˈspekt/","vt. & n.","尊敬；敬佩","respectful adj.恭敬的；respectable adj.值得尊敬的；respective adj.各自的","","We respect him for what he did for poor families.","他为难的家庭所做的一切令我们敬佩。","respect sb for sth 因某事尊敬某人；show respect for 对……表示尊重；with respect 恭敬地；in this respect 在这方面",""],["independent","/ˌɪndɪˈpendənt/","adj.","独立的，自主的","independence n.独立；depend v.依赖","","India became independent in 1947.","印度于 1947 年独立。","an independent country 独立的国家；independent of 不依赖……；independent thinking 独立思考；financially independent 经济独立",""],["the other day","","","不久前某一天","注意：the other day 用于过去时；相关表达：these days 如今","","I read a book about him the other day.","前几天我读了一本关于他的书。","the other day 前几天；I met him the other day 我前几天遇见他；the other day she said 她那天说；only the other day 就在前几天",""],
+    ["horror","/ˈhɒrə/","n.","令人惊恐的事","horrible adj.可怕的；horrify v.使恐惧","","To her horror, she found the child had disappeared.","令她恐惧的是，她发现孩子不见了。","to one's horror 令某人恐惧的是；in horror 惊恐地；a horror film 恐怖电影；the horror of sth ……的恐怖",""],["regard","/rɪˈgɑːd/","vt.","认为，看作","regarding prep.关于；regardless adv.不管怎样","","Many regard her as the mother of modern nursing.","许多人把她视为现代护理之母。","regard sth as 把……看作；regard sb with 以……看待某人；as regards 关于；in regard to 关于",""],["be regarded as","","","被认为，被看作","相关表达：be considered as 被视为；be thought of as 被认为是","","She is regarded as one of the greatest writers of her time.","她被认为是她那个时代最伟大的作家之一。","be regarded as a hero 被视为英雄；be regarded as one of 被认为是……之一；be widely regarded as 被广泛认为是；be regarded as important 被认为重要",""],
+    ["novelist","/ˈnɒvəlɪst/","n.","小说家","novel n.小说 adj.新奇的；novelty n.新奇","","The novelist wrote about the lives of poor workers.","这位小说家写的是贫苦工人的生活。","a famous novelist 著名小说家；a young novelist 年轻小说家；a novelist's work 小说家的作品；become a novelist 成为小说家",""],["journalist","/ˈdʒɜːnəlɪst/","n.","新闻工作者","journal n.期刊；journalism n.新闻业","","She worked as a journalist before she became a writer.","成为作家前她当过记者。","a sports journalist 体育记者；work as a journalist 当记者；a journalist for a newspaper 报社记者；investigative journalist 调查记者",""],["passion","/ˈpæʃən/","n.","强烈的爱好，热爱；激情","passionate adj.热爱的；passionately adv.热烈地","","Her passion for helping others never faded.","她帮助他人的热情从未消退。","a passion for sth 对……的热爱；with passion 满怀激情地；develop a passion for 培养对……的热爱；lose one's passion 失去热情",""],
+    ["opportunity","/ˌɒpəˈtjuːnəti/","n.","机会；时机","辨析：opportunity 指有利时机，chance 更随意且可指偶然","","She used every opportunity to teach village children.","她利用一切机会教村里的孩子。","an opportunity to do 做……的机会；take the opportunity 抓住机会；at the first opportunity 一有机会；equal opportunities 平等机会",""],["reputation","/ˌrepjuˈteɪʃən/","n.","名誉；名望","repute n.名声；reputable adj.声誉好的","","The school has a reputation for excellent teaching.","这所学校以教学优秀而闻名。","have a reputation for 因……而闻名；build a reputation 建立声望；damage one's reputation 损害名誉；a good reputation 好名声",""],["awareness","/əˈweənəs/","n.","认识；意识","aware adj.意识到的；unaware adj.未察觉的","","Her book raised awareness of the problems poor families face.","她的书提高了人们对贫困家庭问题的认识。","raise awareness of 提高对……的认识；public awareness 公众意识；awareness of sth 对……的意识；environmental awareness 环保意识",""],
+    ["organisation","/ˌɔːgənaɪˈzeɪʃən/","n.","组织；团体；机构","organise v.组织；organised adj.有组织的；美式拼写 organization","","She set up an organisation to help homeless children.","她成立了一个帮助无家可归儿童的组织。","a charity organisation 慈善组织；international organisations 国际组织；a non-profit organisation 非营利组织；join an organisation 加入组织",""],["strike","/straɪk/","vi. & vt.","突然发生（某种不幸）；突然有坏的影响；打，击","striking adj.显著的；过去式 struck，过去分词 struck","","Disaster struck the town when the river flooded.","河水泛滥时，灾难突然降临小镇。","strike sb 打击某人；be struck by 被……击中，被……打动；strike a match 划火柴；a strike 罢工",""],["severe","/səˈvɪə/","adj.","很严重的","severely adv.严重地；severity n.严重性","","She suffered severe pain but kept writing.","她承受剧痛仍坚持写作。","severe weather 恶劣天气；a severe illness 重病；severe damage 严重损害；severe pain 剧痛",""],
+    ["movement","/ˈmuːvmənt/","n.","运动，动作，活动","move v.移动；movable adj.可移动的","","She joined the movement for equal rights.","她加入了争取平等权利的运动。","a political movement 政治运动；the women's movement 妇女运动；slow movements 缓慢的动作；a movement for sth 争取……的运动",""],["nightmare","/ˈnaɪtmeə/","n.","噩梦，梦魇","构词：night + mare；反义 sweet dream 好梦","","The years after the accident were a nightmare for her.","事故后的那些年对她来说是一场噩梦。","have a nightmare 做噩梦；a nightmare journey 噩梦般的旅程；a real nightmare 真正的噩梦；nightmares about sth 关于……的噩梦",""],["depression","/dɪˈpreʃən/","n.","忧郁，沮丧，消沉；抑郁症","depressed adj.沮丧的；depressing adj.令人沮丧的","","She spoke openly about her depression to help others.","她公开谈论自己的抑郁症以帮助他人。","suffer from depression 患抑郁症；economic depression 经济萧条；fall into depression 陷入消沉；treatment for depression 抑郁症治疗",""],
+    ["due to","","","由于，因为","注意：due to 后接名词；作状语时传统上避免放在句首，但现代用法已放宽","","The flight was cancelled due to heavy snow.","航班因大雪取消。","due to bad weather 由于天气恶劣；due to illness 因病；be due to do 预定做；due to the fact that 因为",""],["ongoing","/ˈɒnˌgəʊɪŋ/","adj.","继续进行的，不断发展的","构词：on + going；辨析：ongoing 强调仍在进行，continuous 强调不间断","","The rescue work is still ongoing.","救援工作仍在进行。","an ongoing project 持续进行的项目；ongoing research 持续研究；ongoing problems 不断出现的问题；ongoing support 持续支持",""],["commitment","/kəˈmɪtmənt/","n.","投入，忠诚，奉献；承诺","commit v.承诺，犯（罪）；committed adj.坚定的","","Her commitment to poor patients lasted fifty years.","她对贫困患者的奉献持续了五十年。","make a commitment 作出承诺；commitment to sth 对……的投入；a strong commitment 坚定的承诺；long-term commitment 长期投入",""],
+    ["undertake","/ˌʌndəˈteɪk/","vt.","着手做，承担","undertaking n.任务，承诺；过去式 undertook，过去分词 undertaken","","She undertook a study of village health in 1950.","她于 1950 年着手开展一项乡村健康研究。","undertake a task 承担任务；undertake research 开展研究；undertake to do 承诺做；undertake responsibility 承担责任",""],["intense","/ɪnˈtens/","adj.","强烈的，剧烈的","intensity n.强度；intensely adv.强烈地；辨析：intense 指程度强，intensive 指密集","","The work put her under intense pressure.","这份工作让她承受巨大压力。","intense heat 酷热；intense pressure 巨大压力；intense interest 浓厚兴趣；intense pain 剧痛",""],["engage","/ɪnˈgeɪdʒ/","vi.","参加，参与","engagement n.参与，订婚；engaged adj.忙于的","","She engaged in charity work for decades.","她从事慈善工作几十年。","engage in sth 参加某事；be engaged in 忙于，从事；engage with 与……互动；engage sb's attention 吸引某人注意",""],
+    ["design","/dɪˈzaɪn/","vt.","计划，设计","designer n.设计师；design n.设计","","She designed a programme to train village nurses.","她设计了一个培训乡村护士的项目。","design a programme 设计项目；be designed to do 旨在做；design for 为……设计；a well-designed plan 设计良好的计划",""],["biography","/baɪˈɒgrəfi/","n.","传记","biographer n.传记作者；autobiography n.自传","","Two biographies of her were published last year.","去年出版了两本她的传记。","write a biography 写传记；a biography of sb 某人的传记；read a biography 读传记；a short biography 小传",""],["passionate","/ˈpæʃənət/","adj.","具有强烈信念的；热爱的，酷爱的","passion n.热情；passionately adv.热烈地","","She was passionate about giving every child a chance to learn.","她热切希望每个孩子都有学习机会。","be passionate about 热爱……；a passionate speech 充满激情的演讲；a passionate defender of 坚定的捍卫者；passionate belief 强烈信念",""],
+    ["energetic","/ˌenəˈdʒetɪk/","adj.","精力充沛的，充满活力的","energy n.能量，精力；energetically adv.精力充沛地","","Even in her eighties she was energetic and curious.","即使八十多岁，她依然精力充沛、充满好奇。","an energetic person 精力充沛的人；energetic music 充满活力的音乐；remain energetic 保持活力；energetic efforts 有力的努力",""],["advocate","/ˈædvəkeɪt/","n.","提倡者；拥护者；鼓吹者","advocacy n.倡导；advocate 作动词时读 /ˈædvəkeɪt/，后接动名词","","She was a lifelong advocate of free education for girls.","她终生倡导女孩免费教育。","an advocate of sth ……的提倡者；a strong advocate 坚定的拥护者；advocate for 为……发声；a patient advocate 患者权益倡导者",""],["disability","/ˌdɪsəˈbɪləti/","n.","伤残，残障，障碍","disabled adj.有残疾的；ability n.能力","","She fought for the rights of people with disabilities.","她为残障人士的权利而奋斗。","people with disabilities 残障人士；a physical disability 身体残疾；learning disability 学习障碍；support for disability 对残障的支持",""],
+    ["attitude","/ˈætɪtjuːd/","n.","看法，态度","attitudinal adj.态度的；注意与 altitude n.高度 区分","","Her attitude towards failure was to try again.","她对待失败的态度是再试一次。","attitude to sth 对……的态度；a positive attitude 积极态度；change one's attitude 改变态度；attitude towards 对……的看法",""],["summary","/ˈsʌməri/","n.","概要；摘要；总结","summarise v.概括；summarisation n.概括；美式拼写 summarize","","Write a summary of the article in no more than eighty words.","用不超过八十字给这篇文章写摘要。","a summary of sth ……的摘要；in summary 总之；write a summary 写摘要；a brief summary 简要总结",""],["daring","/ˈdeərɪŋ/","adj.","勇敢的","dare v.敢；daring n.大胆","","It was a daring attempt to save the child from the flood.","那是一次从洪水中救出孩子的勇敢尝试。","a daring plan 大胆的计划；a daring rescue 勇敢的营救；daring enough to 敢于……；a daring explorer 勇敢的探险者",""],
+    ["originally","/əˈrɪdʒɪnəli/","adv.","原先，最初","original adj.最初的；origin n.起源；originate v.起源","","The hospital was originally a small village clinic.","这家医院最初只是一个乡村小诊所。","originally planned 原计划的；originally from 原籍……；originally called 原名为；originally intended for 原本用于",""],["in spite of","","","尽管……（仍……）；虽然；不顾","辨析：in spite of 后接名词或动名词；although 后接句子","","In spite of poor health, she kept working until the end.","尽管身体不好，她一直工作到最后。","in spite of the rain 尽管下雨；in spite of oneself 不由自主地；in spite of difficulties 尽管有困难；in spite of doing 尽管做了",""]
+  ]}
+};
+/* 把所有单词铺平成带 uid 的列表（兼容四字段旧数据与十字段新数据） */
+const ALL = [];
+Object.keys(UNITS).forEach(u=>{
+  UNITS[u].words.forEach((w,i)=>{
+    ALL.push({
+      uid:u+"-"+i, u:Number(u), w:w[0], ph:w[1]||"", pos:w[2]||"", m:w[3]||"",
+      deriv:w[4]||"", exam:w[5]||"", ex:w[6]||"", exCn:w[7]||"", phrase:w[8]||"", note:w[9]||""
+    });
+  });
+});
+
+/* =================== 存档 =================== */
+const SAVE_KEY = "vocabQuest_bnu2_v1";
+const defaultSave = ()=>({coins:0,correctTotal:0,mastered:[],fav:[],wrong:[],lastDate:"",streak:0,best:{},okCount:{},leitner:{},achv:[],items:{revive:0,hint:0},skins:['gold'],skin:'gold',daily:{date:'',done:false},endlessBest:0,answeredTotal:0,levels:{},eggs:{},custom:[]});
+let save = load();
+function load(){ try{ return Object.assign(defaultSave(), JSON.parse(localStorage.getItem(SAVE_KEY))||{}); }catch(e){ return defaultSave(); } }
+function store(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){ /* 存储被环境拦截时不中断游戏，仅本次进度不保存 */ } }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function checkStreak(){ const t=today(); if(save.lastDate!==t){ const y=new Date(Date.now()-86400000); const ys=y.getFullYear()+"-"+(y.getMonth()+1)+"-"+y.getDate(); save.streak = (save.lastDate===ys)? save.streak+1 : 1; save.lastDate=t; const rw = save.streak%7===0 ? 100 : 10; save.coins+=rw; setTimeout(()=>toast('📅 签到奖励 +'+rw+' 金币 · 连签 '+save.streak+' 天'),60); store(); } }
+function level(){ return Math.floor(save.correctTotal/20)+1; }
+function levelProgress(){ return (save.correctTotal%20)/20*100; }
+
+/* =================== 状态 =================== */
+const state = { mode:null, units:new Set([4,5,6]), pool:[], idx:0, score:0, combo:0, maxCombo:0, lives:3, correctCount:0, wrongWords:[], answered:0, customPool:null, timerId:null, qLeft:0, matchTimerId:null, matchLeft:0, reviveUsed:false, pk:null, levelId:null, finished:false };
+let curW = null; // 当前题目单词（供选项点击回调引用）
+
+/* =================== 工具 =================== */
+const $ = id => document.getElementById(id);
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
+function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+/* 干扰项：优先同词性、长度相近的词，避免一眼排除 */
+function pickDistractors(w,n){
+  const cands=ALL.filter(x=>x.uid!==w.uid&&x.w!==w.w);
+  const scored=cands.map(x=>{ let s=Math.random(); if(x.pos&&w.pos&&x.pos===w.pos)s+=2; if(Math.abs(x.w.length-w.w.length)<=2)s+=1; return {x,s}; });
+  scored.sort((a,b)=>b.s-a.s);
+  const out=[]; const seen=new Set([w.w]);
+  for(const it of scored){ if(out.length>=n)break; if(seen.has(it.x.w))continue; seen.add(it.x.w); out.push(it.x.w); }
+  return out;
+}
+/* Leitner 间隔复习：盒子 1~5，对应 1/2/4/7/15 天后到期；到期词优先出题 */
+const LEITNER_DAYS=[0,1,2,4,7,15];
+function leitnerDue(w){ const L=save.leitner[w.uid]; return !L || (L.due||0)<=Date.now(); }
+function leitnerRecord(w,ok){
+  const L=save.leitner[w.uid]||{box:0,due:0};
+  L.box = ok ? Math.min(5,(L.box||0)+1) : 1;
+  L.due = Date.now()+LEITNER_DAYS[L.box]*86400000;
+  save.leitner[w.uid]=L; store();
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),1600); }
+function speak(text){ if(!('speechSynthesis' in window))return; const u=new SpeechSynthesisUtterance(text); u.lang='en-US'; u.rate=.85; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+/* 击杀播报：激昂英文语音（王者风） */
+function killVoice(en){
+  if(!('speechSynthesis' in window))return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(en);
+    u.lang='en-US'; u.rate=1.05; u.pitch=1.35; u.volume=1;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+/* 单词发音排队：等播报说完再读，避免互相打断 */
+function speakWhenFree(text){
+  if(!('speechSynthesis' in window))return;
+  const start=Date.now();
+  const go=()=>{
+    if(speechSynthesis.speaking||speechSynthesis.pending){
+      if(Date.now()-start<3000){ setTimeout(go,160); return; }
+      speechSynthesis.cancel();
+    }
+    speak(text);
+  };
+  go();
+}
+
+/* 简易音效 */
+let audioCtx=null;
+function beep(type){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    const now=audioCtx.currentTime;
+    if(type==='ok'){ o.frequency.setValueAtTime(660,now); o.frequency.exponentialRampToValueAtTime(990,now+.12); g.gain.setValueAtTime(.14,now); g.gain.exponentialRampToValueAtTime(.001,now+.22); o.start(now); o.stop(now+.22); }
+    else if(type==='no'){ o.frequency.setValueAtTime(220,now); o.frequency.exponentialRampToValueAtTime(120,now+.2); g.gain.setValueAtTime(.12,now); g.gain.exponentialRampToValueAtTime(.001,now+.25); o.start(now); o.stop(now+.25); }
+    else if(type==='coin'){ o.frequency.setValueAtTime(880,now); o.frequency.setValueAtTime(1320,now+.08); g.gain.setValueAtTime(.12,now); g.gain.exponentialRampToValueAtTime(.001,now+.25); o.start(now); o.stop(now+.25); }
+  }catch(e){}
+}
+function confetti(){ const colors=['#f0c75e','#e8455e','#3cc9e8','#2ee6a8','#c8aa6e']; for(let i=0;i<46;i++){ const c=document.createElement('div'); c.className='confetti'; c.style.left=Math.random()*100+'vw'; c.style.background=colors[i%colors.length]; c.style.animationDuration=(1.4+Math.random()*1.2)+'s'; c.style.animationDelay=(Math.random()*.4)+'s'; document.body.appendChild(c); setTimeout(()=>c.remove(),3000); } }
+
+/* =================== 主菜单 =================== */
+function rankOf(lv){
+  if(lv>=20) return {n:'王者',i:'👑'};
+  if(lv>=15) return {n:'星耀',i:'💠'};
+  if(lv>=11) return {n:'钻石',i:'💎'};
+  if(lv>=8)  return {n:'铂金',i:'🛡️'};
+  if(lv>=5)  return {n:'黄金',i:'⚡'};
+  if(lv>=3)  return {n:'白银',i:'🗡️'};
+  return {n:'青铜',i:'🥉'};
+}
+function renderHome(){
+  checkStreak();
+  if(save.streak>=7) unlock('streak7');
+  if(save.mastered.length>=100) unlock('master100');
+  if(save.daily.date!==today()){ save.daily={date:today(),done:false}; store(); }
+  const ds=$('dailyState'); if(ds) ds.textContent=save.daily.done?'今日已完成 ✔ 明天再来':'今日未战 · 奖励 50 金币';
+  const rk=rankOf(level());
+  $('hLevel').textContent=rk.i+rk.n;
+  $('hCoins').textContent=save.coins;
+  $('hMastered').textContent=save.mastered.length;
+  $('hStreak').textContent=save.streak;
+  const rb=$('rankBar'); if(rb){ rb.style.width=levelProgress()+'%'; $('rankNext').textContent='距下一段位还差 '+(20-(save.correctTotal%20))+' 词'; }
+  $('wrongCount').textContent = save.wrong.length? ('复盘 '+save.wrong.length+' 条战损记录') : '暂无错题';
+  const box=$('unitChips');
+  box.innerHTML = Object.keys(UNITS).map(u=>{
+    const on=state.units.has(Number(u));
+    return `<div class="unit-chip ${on?'on':''}" onclick="toggleUnit(${u})"><span>Unit ${u} ${UNITS[u].icon}</span><span class="u-name">${UNITS[u].cn}</span></div>`;
+  }).join('');
+}
+function toggleUnit(u){ const n=Number(u); if(state.units.has(n)){ if(state.units.size===1){toast('至少选择一个单元');return;} state.units.delete(n);} else state.units.add(n); renderHome(); }
+function enterGame(){ go('home'); renderHome(); }
+function resetProgress(){ if(confirm('确定重置所有进度吗？段位、金币、推塔记录将清空，此操作不可撤销。')){ save=defaultSave(); store(); renderHome(); toast('峡谷重开，从青铜再战！'); } }
+/* 进度导出/导入：生成一串进度码，换设备粘贴即可恢复 */
+function exportSave(){
+  try{ const code=btoa(unescape(encodeURIComponent(JSON.stringify(save)))); prompt('复制这串进度码，换设备时点「导入进度」粘贴，即可恢复段位、金币、错题本和复习进度：',code); }
+  catch(e){ toast('导出失败'); }
+}
+function importSave(){
+  const code=prompt('把之前导出的进度码粘贴到这里：');
+  if(!code) return;
+  try{
+    const obj=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+    if(typeof obj!=='object'||obj===null||!('coins' in obj)) throw new Error('bad code');
+    save=Object.assign(defaultSave(),obj); store(); renderHome(); toast('导入成功，欢迎回来，召唤师！');
+  }catch(e){ toast('进度码不对，导入失败'); }
+}
+
+/* =================== 游戏流程 =================== */
+function getPool(){ if(state.customPool&&state.customPool.length) return state.customPool; return ALL.filter(w=>state.units.has(w.u)); }
+function startGame(mode){
+  state.mode=mode; const pool=getPool();
+  const n = mode==='endless'?pool.length:(mode==='flip'?Math.min(15,pool.length):(mode==='match'?5:10));
+  const dueWords=shuffle(pool.filter(leitnerDue)), restWords=shuffle(pool.filter(w=>!leitnerDue(w)));
+  state.pool=[...dueWords,...restWords].slice(0,Math.min(n,pool.length));
+  state.idx=0; state.score=0; state.combo=0; state.maxCombo=0; state.lives=3; state.correctCount=0; state.wrongWords=[]; state.answered=0; state.reviveUsed=false; state.finished=false; clearAllTimers(); if(mode==='pk'){ state.lives=99; state.pk={scores:[0,0]}; }
+  if(mode==='spell') state.pool=state.pool.filter(w=>/^[a-zA-Z]+$/.test(w.w)).concat(sample(pool.filter(w=>/^[a-zA-Z]+$/.test(w.w)&&!state.pool.includes(w)),3)).slice(0,10);
+  if(mode==='dict') state.pool=state.pool.filter(w=>/^[a-zA-Z]+([ -][a-zA-Z]+)*$/.test(w.w)).concat(sample(pool.filter(w=>/^[a-zA-Z]+([ -][a-zA-Z]+)*$/.test(w.w)&&!state.pool.includes(w)),3)).slice(0,10);
+  if(mode==='cloze'){ let okp=state.pool.filter(w=>clozeBlank(w)!==null); if(okp.length<10){ okp=okp.concat(sample(pool.filter(w=>clozeBlank(w)!==null&&!okp.includes(w)),10-okp.length)); } if(!okp.length){ okp=sample(ALL.filter(w=>clozeBlank(w)!==null),10); } state.pool=okp.slice(0,10); }
+  go('game'); updateHUD();
+  renderQuestion();
+}
+/* 错题重练：只练错题本里的词（速答模式） */
+function startWrongGame(){
+  const wrongPool=ALL.filter(w=>save.wrong.includes(w.uid));
+  if(!wrongPool.length){ toast('错题本是空的，先去打一局吧'); return; }
+  state.customPool=wrongPool;
+  startGame('quiz');
+  toast('错题重练：共 '+wrongPool.length+' 词，答对自动移出错题本');
+}
+function quitGame(){ clearAllTimers(); state.customPool=null; go('home'); renderHome(); }
+function updateHUD(){
+  if(state.mode==='pk'&&state.pk){ $('hearts').textContent='🔴 '+state.pk.scores[0]+' : '+state.pk.scores[1]+' 🔵'; }
+  else{ $('hearts').textContent='💎'.repeat(Math.max(0,state.lives))+'▪'.repeat(Math.max(0,3-state.lives)); }
+  $('gCoins').textContent=save.coins;
+  $('gCombo').textContent='⚔ ×'+state.combo;
+  const total = state.mode==='flip'?state.pool.length:(state.mode==='match'?1:state.pool.length);
+  $('gProgress').style.width = Math.min(100,state.idx/total*100)+'%';
+}
+function addCoins(n){ save.coins+=n; store(); $('gCoins').textContent=save.coins; if(save.coins>=500) unlock('rich'); }
+function killFeed(txt){
+  const el=$('comboFlash'); el.textContent=txt;
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
+function comboUp(){
+  state.combo++; state.maxCombo=Math.max(state.maxCombo,state.combo);
+  const feed={2:['DOUBLE KILL! 双杀','Double Kill'],3:['TRIPLE KILL! 三杀','Triple Kill'],4:['QUADRA KILL! 四杀','Quadra Kill'],5:['PENTA KILL! 五杀','Penta Kill']};
+  if(feed[state.combo]){ killFeed('⚔ '+feed[state.combo][0]); killVoice(feed[state.combo][1]); beep('coin'); }
+  else if(state.combo>=6){ killFeed('👑 LEGENDARY! 超神'); killVoice('Legendary'); }
+  if(state.combo===5) unlock('penta');
+  if(state.combo===5&&!save.eggs.penta){ save.eggs.penta=1; save.coins+=88; store(); setTimeout(()=>toast('🎉 彩蛋：人生第一次五杀！+88 金币'),900); }
+  if(state.combo===8) unlock('legendary');
+}
+function markRight(w){
+  state.correctCount++; state.answered++;
+  if(state.correctCount===1){ killFeed('🩸 FIRST BLOOD! 一血'); killVoice('First Blood'); unlock('first_blood'); }
+  comboUp();
+  const gain=10+Math.min(state.combo,5)*2; addCoins(gain); save.correctTotal++; save.answeredTotal=(save.answeredTotal||0)+1;
+  const i=save.wrong.indexOf(w.uid); if(i>=0){save.wrong.splice(i,1);}
+  if(i>=0&&save.wrong.length===0) unlock('clear_wrong');
+  /* 掌握判定：同一词累计答对 2 次才算推塔；翻卡点「记住了」会先把计数设为 2 */
+  save.okCount[w.uid]=(save.okCount[w.uid]||0)+1;
+  if(save.okCount[w.uid]>=2 && !save.mastered.includes(w.uid)){ save.mastered.push(w.uid); }
+  if(save.mastered.length>=100) unlock('master100');
+  if(state.mode==='endless'){
+    if(state.correctCount%15===0 && state.lives<5){ state.lives++; setTimeout(()=>toast('❤️ 守塔奖励：生命 +1'),60); }
+    if(Math.floor(state.answered/10)+1>=10) unlock('endless10');
+  }
+  leitnerRecord(w,true);
+  store();
+  beep('ok');
+}
+function markWrong(w){
+  state.combo=0; state.answered++; state.lives--; state.wrongWords.push(w); save.answeredTotal=(save.answeredTotal||0)+1;
+  if(!save.wrong.includes(w.uid)){ save.wrong.push(w.uid); }
+  save.okCount[w.uid]=0;
+  const mi=save.mastered.indexOf(w.uid); if(mi>=0)save.mastered.splice(mi,1);
+  leitnerRecord(w,false);
+  store();
+  beep('no');
+}
+/* 例句 / 考点 / 词族 详情片段（文档词库才有，旧词库自动留空） */
+function detailHTML(w){
+  if(!w.ex && !w.exam && !w.deriv && !w.phrase) return '';
+  let h='<div class="w-detail">';
+  if(w.ex) h+=`<div class="wd-ex">📖 ${w.ex}${w.exCn?`<div class="wd-excn">${w.exCn}</div>`:''}</div>`;
+  const chips=[];
+  if(w.phrase) chips.push(`<span class="wd-chip">🔗 ${w.phrase}</span>`);
+  if(w.exam) chips.push(`<span class="wd-chip">🎯 ${w.exam}</span>`);
+  if(w.deriv && w.deriv!=='无变形') chips.push(`<span class="wd-chip">🌳 ${w.deriv}</span>`);
+  if(chips.length) h+='<div class="wd-chips">'+chips.join('')+'</div>';
+  return h+'</div>';
+}
+function renderQuestion(){
+  stopQTimer();
+  updateHUD();
+  const body=$('gameBody');
+  if(state.mode==='endless' && state.idx>=state.pool.length){ state.pool=shuffle(state.pool); state.idx=0; }
+  if(state.idx>=state.pool.length && state.mode!=='match' && state.mode!=='endless' && state.lives>0){ finish(); return; }
+  if(state.lives<=0){
+    if((save.items.revive||0)>0 && !state.reviveUsed && confirm('💔 生命耗尽！使用一颗复活之心继续战斗？（剩余 '+save.items.revive+' 颗）')){
+      save.items.revive--; store(); state.reviveUsed=true; state.lives=1; updateHUD(); toast('❤️ 复活！继续战斗');
+    } else { finish(); return; }
+  }
+  const w=state.pool[state.idx];
+  if(state.mode==='quiz'||state.mode==='speed'||state.mode==='daily'||state.mode==='endless'||state.mode==='pk'||state.mode==='level') renderQuiz(w,body);
+  else if(state.mode==='cloze') renderCloze(w,body);
+  else if(state.mode==='reverse') renderReverse(w,body);
+  else if(state.mode==='dict') renderDict(w,body);
+  else if(state.mode==='spell') renderSpell(w,body);
+  else if(state.mode==='listen') renderListen(w,body);
+  else if(state.mode==='flip') renderFlip(w,body);
+  else if(state.mode==='match') renderMatch(body);
+}
+
+/* ---- 模式1：单词速答（看中文选英文） ---- */
+function renderQuiz(w,body){
+  curW=w;
+  const distract = pickDistractors(w,3);
+  const opts=shuffle([w.w,...distract]);
+  body.innerHTML=`<div class="quiz-card">
+    <div class="q-badge">${state.mode==='endless'?('🌊 无尽守塔 · 第 '+(Math.floor(state.answered/10)+1)+' 波 · 已答 '+state.answered+' 词'):('⚔ 推塔进度 '+(state.idx+1)+'/'+state.pool.length)}</div>
+    ${state.mode==='speed'?'<div class="qtimer-track"><div class="qtimer-fill" id="qTimerFill"></div></div><div class="q-hint" id="qTimerTxt" style="margin-top:8px">⏱ 8.0</div>':''}
+    ${state.mode==='pk'?'<div class="q-hint" style="font-weight:900;font-size:20px;color:'+(state.idx%2?'#5fd6ea':'#ff9bb6')+'">'+(state.idx%2?'🔵 蓝方':'🔴 红方')+'回合 · 比分 '+state.pk.scores[0]+' : '+state.pk.scores[1]+'</div>':''}
+    <div class="q-pos">${w.pos}</div>
+    <div class="q-word" style="font-size:42px;margin-top:12px">${w.m}</div>
+    <div class="q-hint">选出对应的英文单词</div>
+  </div>
+  <div class="options">${opts.map((o,i)=>`<div class="opt" onclick="answerQuiz(this,${i})"><span class="idx">${'ABCD'[i]}</span><span>${o}</span></div>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="detail"></div><div class="next-wrap" id="nw"></div>`;
+  window._opts=opts;
+  if(state.mode==='speed') startQTimer(8);
+}
+function answerQuiz(el,i){
+  if(el.parentElement.dataset.done)return; el.parentElement.dataset.done='1';
+  stopQTimer();
+  if(state.mode==='pk'){
+    const w=curW, chosen=window._opts[i]; const ok=chosen===w.w; const pl=state.idx%2;
+    if(ok){ el.classList.add('right'); state.pk.scores[pl]+=100; markRight(w); }
+    else{ el.classList.add('wrong'); [...el.parentElement.children].forEach((o,idx)=>{if(window._opts[idx]===w.w)o.classList.add('right');}); markWrong(w); }
+    $('fb').className='feedback '+(ok?'ok':'no');
+    $('fb').textContent= ok?((pl?'🔵 蓝方':'🔴 红方')+' +100！'):('❌ 正确答案：'+w.w);
+    $('detail').innerHTML=detailHTML(w); updateHUD();
+    $('nw').innerHTML=`<button class="btn btn-primary" onclick="nextQ()">${state.idx===state.pool.length-1?'查看战果 →':'下一题 →'}</button>`;
+    return;
+  }
+  const w=curW, chosen=window._opts[i];
+  const ok=chosen===w.w;
+  if(ok){ el.classList.add('right'); markRight(w); let bonus=0; if(state.mode==='speed'){ bonus=Math.max(0,Math.ceil(state.qLeft||0)); if(bonus>0) addCoins(bonus); } $('fb').className='feedback ok'; $('fb').textContent='✅ 正确！+金币'+(bonus>0?' ⚡速度奖励 +'+bonus:''); speakWhenFree(w.w); }
+  else{ el.classList.add('wrong'); markWrong(w); [...el.parentElement.children].forEach((o,idx)=>{if(window._opts[idx]===w.w)o.classList.add('right');}); $('fb').className='feedback no'; $('fb').textContent='❌ 正确答案：'+w.w; }
+  $('detail').innerHTML=detailHTML(w);
+  updateHUD();
+  $('nw').innerHTML=`<button class="btn btn-primary" onclick="nextQ()">${(state.mode!=='endless'&&state.idx===state.pool.length-1)||state.lives<=0?'查看结果 →':'下一题 →'}</button>`;
+}
+function nextQ(){ state.idx++; renderQuestion(); }
+
+/* ---- 模式2：拼写挑战 ---- */
+let spellState={typed:[],letters:[]};
+function renderSpell(w,body){
+  const letters=shuffle(w.w.split('')); spellState={typed:[],letters,w};
+  body.innerHTML=`<div class="quiz-card">
+    <div class="q-badge">⚔ 推塔进度 ${state.idx+1}/${state.pool.length}</div>
+    <div class="q-pos">${w.pos}</div>
+    <div class="q-word" style="font-size:40px;margin-top:12px">${w.m}</div>
+    <div class="q-hint">点击字母，拼出单词（${w.w.length} 个字母）</div>
+    <div class="letter-slots" id="slots"></div>
+    <div class="feedback" id="fb"></div>
+  </div>
+  <div class="letter-bank" id="bank">${letters.map((c,i)=>`<div class="letter" data-i="${i}" onclick="pickLetter(${i})">${c}</div>`).join('')}</div>
+  <div class="tool-row">
+    <button class="btn btn-ghost" style="color:#fff" onclick="undoLetter()">↩ 删除</button>
+    <button class="btn btn-ghost" style="color:#fff" onclick="hintLetter()">💡 提示(-5💰)</button>
+    <button class="btn btn-gold" onclick="submitSpell()">提交 ✓</button>
+  </div>`;
+  drawSlots();
+}
+function drawSlots(){
+  const {w,typed,letters}=spellState;
+  $('slots').innerHTML=w.w.split('').map((_,i)=>`<div class="slot ${typed[i]?'filled':''}">${typed[i]||''}</div>`).join('');
+  [...$('bank').children].forEach((el,i)=>el.classList.toggle('used',typed.includes(i)));
+}
+function pickLetter(i){ if(spellState.typed.length>=spellState.w.w.length)return; spellState.typed.push(i); drawSlots(); }
+function undoLetter(){ spellState.typed.pop(); drawSlots(); }
+function hintLetter(){
+  const useCard=(save.items.hint||0)>0;
+  if(!useCard&&save.coins<5){ toast('金币不足，去商店买提示卡也行'); return; }
+  const {w,typed,letters}=spellState; const next=typed.length;
+  for(let i=0;i<letters.length;i++){ if(!typed.includes(i)&&letters[i]===w.w[next]){ if(useCard){ save.items.hint--; store(); toast('已使用提示卡 🎫'); } else { addCoins(-5); } typed.push(i); drawSlots(); beep('coin'); return; } }
+  toast('没有可提示的字母了');
+}
+function submitSpell(){
+  const {w,typed,letters}=spellState; const ans=typed.map(i=>letters[i]).join(''); const fb=$('fb');
+  if(ans===w.w){ markRight(w); fb.className='feedback ok'; fb.textContent='✅ 拼写正确！'; speakWhenFree(w.w); [...$('slots').children].forEach(s=>s.style.color='var(--green)'); }
+  else{ markWrong(w); fb.className='feedback no'; fb.textContent='❌ 正确拼写：'+w.w; speak(w.w); }
+  document.querySelectorAll('.letter').forEach(l=>l.style.pointerEvents='none');
+  document.querySelector('.tool-row').innerHTML=`<button class="btn btn-primary" style="width:100%" onclick="nextQ()">${state.idx===state.pool.length-1||state.lives<=0?'查看结果 →':'下一题 →'}</button>`;
+  updateHUD();
+}
+
+/* ---- 模式3：听音辨词 ---- */
+function renderListen(w,body){
+  curW=w;
+  const distract=pickDistractors(w,3);
+  const opts=shuffle([w.w,...distract]);
+  window._opts=opts;
+  body.innerHTML=`<div class="quiz-card">
+    <div class="q-badge">⚔ 推塔进度 ${state.idx+1}/${state.pool.length}</div>
+    <div class="listen-orb" onclick="speak(curW.w)">🔊</div>
+    <div class="q-hint">点击喇叭听发音，选出听到的单词</div>
+    <div class="q-word" id="listenReveal" style="font-size:22px;color:var(--sub);margin-top:10px">&nbsp;</div>
+  </div>
+  <div class="options">${opts.map((o,i)=>`<div class="opt" onclick="answerListen(this,${i})"><span class="idx">${'ABCD'[i]}</span><span>${o}</span></div>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="detail"></div><div class="next-wrap" id="nw"></div>`;
+  setTimeout(()=>speak(w.w),250);
+}
+function answerListen(el,i){
+  if(el.parentElement.dataset.done)return; el.parentElement.dataset.done='1';
+  const w=curW, chosen=window._opts[i];
+  const ok=chosen===w.w;
+  if(ok){ el.classList.add('right'); markRight(w); $('fb').className='feedback ok'; $('fb').textContent='✅ 正确！'; }
+  else{ el.classList.add('wrong'); markWrong(w); [...el.parentElement.children].forEach((o,idx)=>{if(window._opts[idx]===w.w)o.classList.add('right');}); $('fb').className='feedback no'; $('fb').textContent='❌ 正确答案：'+w.w; }
+  $('listenReveal').textContent=w.pos+' '+w.m;
+  $('detail').innerHTML=detailHTML(w);
+  updateHUD();
+  $('nw').innerHTML=`<button class="btn btn-primary" onclick="nextQ()">${state.idx===state.pool.length-1||state.lives<=0?'查看结果 →':'下一题 →'}</button>`;
+}
+
+/* ---- 模式4：翻卡记忆 ---- */
+let flipped=false;
+function renderFlip(w,body){
+  flipped=false;
+  body.innerHTML=`<div class="quiz-card" style="background:transparent;box-shadow:none;padding:0;min-height:0">
+    <div style="text-align:center;color:#fff;font-size:18px;margin-bottom:8px;font-weight:700">第 ${state.idx+1}/${state.pool.length} 张 · 点击卡片翻面</div>
+    <div class="flip-scene"><div class="flip-card" id="flipCard" onclick="doFlip()">
+      <div class="flip-face flip-front"><div class="w">${w.w}</div><div class="p">${w.ph}</div><button class="speak-btn" onclick="event.stopPropagation();speak('${w.w.replace(/'/g,"\\'")}')">🔊</button><div class="flip-tip">点击翻面看释义</div></div>
+      <div class="flip-face flip-back"><div class="m">${w.pos} ${w.m}</div>${detailHTML(w)}<div class="flip-tip">点击翻回</div></div>
+    </div></div>
+    <div class="know-row" id="knowRow" style="visibility:hidden">
+      <button class="btn btn-no" onclick="flipAnswer(false)">😕 没记住</button>
+      <button class="btn btn-yes" onclick="flipAnswer(true)">😃 记住了</button>
+    </div>
+  </div>`;
+}
+function doFlip(){ flipped=!flipped; $('flipCard').classList.toggle('flipped',flipped); $('knowRow').style.visibility=flipped?'visible':'hidden'; }
+function flipAnswer(know){
+  const w=state.pool[state.idx];
+  if(know){ save.okCount[w.uid]=2; markRight(w); }
+  else{ state.combo=0; state.answered++; save.answeredTotal=(save.answeredTotal||0)+1; if(!save.wrong.includes(w.uid)){save.wrong.push(w.uid);} save.okCount[w.uid]=0; const mi=save.mastered.indexOf(w.uid); if(mi>=0)save.mastered.splice(mi,1); leitnerRecord(w,false); store(); beep('no'); toast('已加入错题本，记得复习哦'); }
+  updateHUD(); state.idx++;
+  renderQuestion();
+}
+
+/* ---- 模式5：英汉配对 ---- */
+let matchState={sel:null,left:[],right:[],done:0};
+function renderMatch(body){
+  const pool=state.pool;
+  const left=shuffle(pool.map((w,i)=>({i,w:w.w})));
+  const right=shuffle(pool.map((w,i)=>({i,m:w.m})));
+  matchState={sel:null,left,right,done:0};
+  body.innerHTML=`<div id="matchTimer" style="text-align:center;font-size:24px;font-weight:900;color:var(--gold);margin-bottom:6px">⏱ 60</div><div style="text-align:center;color:#fff;font-size:18px;margin-bottom:10px;font-weight:700">60 秒内配完，剩余时间变金币</div>
+  <div class="match-wrap">
+    <div class="match-col"><div class="match-head">英文</div>${left.map(x=>`<div class="match-item" data-side="L" data-i="${x.i}" onclick="pickMatch(this)">${x.w}</div>`).join('')}</div>
+    <div class="match-col"><div class="match-head">中文</div>${right.map(x=>`<div class="match-item" data-side="R" data-i="${x.i}" onclick="pickMatch(this)">${x.m}</div>`).join('')}</div>
+  </div>
+  <div class="feedback" id="fb" style="text-align:center"></div>`;
+  state.matchLeft=60;
+  if(state.matchTimerId) clearInterval(state.matchTimerId);
+  state.matchTimerId=setInterval(()=>{
+    state.matchLeft--;
+    const t=$('matchTimer'); if(t){ t.textContent='⏱ '+state.matchLeft; if(state.matchLeft<=10) t.style.color='var(--red)'; }
+    if(state.matchLeft<=0){ clearInterval(state.matchTimerId); state.matchTimerId=null; state.answered=state.pool.length; toast('⏱ 时间到！'); finish(); }
+  },1000);
+}
+function pickMatch(el){
+  if(el.classList.contains('gone')||state.lives<=0)return;
+  if(!matchState.sel){ matchState.sel=el; el.classList.add('sel'); return; }
+  const a=matchState.sel, b=el;
+  if(a===b){ a.classList.remove('sel'); matchState.sel=null; return; }
+  if(a.dataset.side===b.dataset.side){ a.classList.remove('sel'); matchState.sel=b; b.classList.add('sel'); return; }
+  if(a.dataset.i===b.dataset.i){
+    const w=state.pool[Number(a.dataset.i)]; a.classList.add('gone'); b.classList.add('gone'); a.classList.remove('sel');
+    matchState.sel=null; matchState.done++; markRight(w); beep('coin'); $('fb').className='feedback ok'; $('fb').textContent='✅ 配对成功！';
+    if(matchState.done===state.pool.length){ state.answered=state.correctCount; if(state.matchTimerId){ clearInterval(state.matchTimerId); state.matchTimerId=null; } if(state.matchLeft>0){ addCoins(state.matchLeft); toast('⏱ 剩余 '+state.matchLeft+' 秒，时间奖励 +'+state.matchLeft+' 金币'); } setTimeout(finish,500); }
+  } else {
+    a.classList.add('bad'); b.classList.add('bad'); const w=state.pool[Number(b.dataset.i)];
+    markWrong(w); $('fb').className='feedback no'; $('fb').textContent='❌ 再想想～';
+    if(state.lives<=0){ state.answered=state.pool.length; setTimeout(finish,500); }
+    setTimeout(()=>{ a.classList.remove('bad','sel'); b.classList.remove('bad'); matchState.sel=null; },420);
+  }
+  updateHUD();
+}
+
+/* =================== 结算 =================== */
+function finish(){
+  if(state.finished) return; state.finished=true;
+  clearAllTimers();
+  if(state.mode==='pk'){
+    const s0=state.pk.scores[0], s1=state.pk.scores[1];
+    const win=s0===s1?-1:(s0>s1?0:1);
+    $('rEmoji').textContent='🏆';
+    $('rTitle').textContent= win<0?'🤝 平局！':(win===0?'🔴 红方获胜！':'🔵 蓝方获胜！');
+    $('rTip').textContent='双人对战结束，最终比分';
+    $('rStars').innerHTML='<div style="font-size:34px;font-weight:900;color:var(--gold)">🔴 '+s0+' : '+s1+' 🔵</div>';
+    $('rScore').textContent=Math.max(s0,s1); $('rAcc').textContent='-'; $('rCombo').textContent=state.maxCombo;
+    const wrongUnique=[...new Map(state.wrongWords.map(w=>[w.uid,w])).values()];
+    $('rReview').innerHTML= wrongUnique.length? `<div style="font-size:18px;font-weight:800;color:var(--sub);margin-bottom:8px">💀 本局错词：</div>`+wrongUnique.map(w=>`<div class="review-item"><div><div class="rw">${w.w}</div><div class="m">${w.pos} ${w.m}</div></div><span style="flex:1"></span><button class="spk" onclick="speak('${w.w.replace(/'/g,"\'")}')">🔊</button></div>`).join('') : `<div style="text-align:center;color:var(--green);font-weight:800;padding:10px">👑 全对！无懈可击</div>`;
+    go('result'); confetti(); return;
+  }
+  const total=state.answered||1; const acc=Math.round(state.correctCount/total*100);
+  const stars = acc>=90?3:acc>=70?2:1;
+  state.score = state.correctCount*100 + state.maxCombo*20 + stars*50;
+  const key=state.mode; if(!save.best[key]||state.score>save.best[key]){ save.best[key]=state.score; }
+  if(stars===3 && state.mode!=='flip') addCoins(20);
+  if(stars===3) unlock('first_win');
+  if(state.mode==='daily'){
+    if(save.daily.date!==today()) save.daily={date:today(),done:false};
+    if(!save.daily.done){ save.daily.done=true; addCoins(50); unlock('daily1'); setTimeout(()=>toast('🌅 每日一战奖励 +50 金币'),350); }
+    store();
+  }
+  if(state.mode==='endless'){ const wv=Math.floor(state.answered/10)+1; if(wv>(save.endlessBest||0)) save.endlessBest=wv; store(); }
+  if(state.mode==='level'&&state.levelId){ if(stars>(save.levels[state.levelId]||0)){ save.levels[state.levelId]=stars; } store(); }
+  store();
+  $('rEmoji').textContent= stars===3?'👑':stars===2?'⚔️':'🛡️';
+  $('rTitle').textContent= stars===3?'VICTORY 胜利！':stars===2?'胜利在望！':'DEFEAT 惜败';
+  $('rTip').textContent= state.mode==='endless'?('🌊 守塔 '+(Math.floor(state.answered/10)+1)+' 波 · 历史最佳 '+(save.endlessBest||0)+' 波'):(state.mode==='flip'?'铭文装配完成，多配几轮记得更牢！':(stars===3?'MVP！峡谷因你而荣耀！':'稳住，我们能赢！再来一局！'));
+  $('rStars').innerHTML=[0,1,2].map(i=>`<span class="star-on" style="animation-delay:${i*.18}s">${i<stars?'⭐':'☆'}</span>`).join('');
+  $('rScore').textContent=state.score; $('rAcc').textContent=acc+'%'; $('rCombo').textContent=state.maxCombo;
+  const wrongUnique=[...new Map(state.wrongWords.map(w=>[w.uid,w])).values()];
+  $('rReview').innerHTML = wrongUnique.length? `<div style="font-size:18px;font-weight:800;color:var(--sub);margin-bottom:8px">💀 战损复盘 · 阵亡单词：</div>`+wrongUnique.map(w=>`<div class="review-item"><div><div class="rw">${w.w}</div><div class="m">${w.pos} ${w.m}</div></div><span style="flex:1"></span><button class="spk" onclick="speak('${w.w.replace(/'/g,"\\'")}')">🔊</button></div>`).join('') : `<div style="text-align:center;color:var(--green);font-weight:800;padding:10px">👑 零阵亡，超神结算！</div>`;
+  go('result'); confetti(); if(stars===3){ beep('coin'); }
+}
+
+/* =================== 投影模式（课堂大字带读） =================== */
+let projOpen=false, projList=[], projIdx=0, projShown=false;
+function openProj(){
+  projList=getPool();
+  if(!projList.length){ toast('请先在上方选择至少一个学习单元'); return; }
+  projIdx=0; projOpen=true;
+  $('proj').classList.add('open');
+  projRender();
+}
+function closeProj(){
+  projOpen=false; $('proj').classList.remove('open');
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+}
+function projRender(){
+  const w=projList[projIdx]; if(!w){ closeProj(); return; }
+  projShown=false;
+  $('projUnit').textContent='Unit '+w.u+' · '+(UNITS[w.u]?UNITS[w.u].name:'');
+  $('projProg').textContent=(projIdx+1)+' / '+projList.length;
+  $('projStage').innerHTML=`<div class="proj-anim" style="display:flex;flex-direction:column;align-items:center;gap:14px">
+    ${w.pos?`<div class="proj-pos">${w.pos}</div>`:''}
+    <div class="proj-zh">${w.m}</div>
+    <div class="proj-tip">💡 想一想英文怎么说 · 点击屏幕或按空格显示答案</div>
+  </div>`;
+}
+function projReveal(){
+  const w=projList[projIdx]; if(!w||projShown) return; projShown=true;
+  const L=w.w.length;
+  const fs = L<=8?'clamp(46px,11vw,92px)':(L<=12?'clamp(36px,8.5vw,72px)':'clamp(28px,6.5vw,54px)');
+  $('projStage').innerHTML=`<div class="proj-anim" style="display:flex;flex-direction:column;align-items:center;gap:12px">
+    <div class="proj-en" style="font-size:${fs}">${w.w}</div>
+    ${w.ph?`<div class="proj-ph">${w.ph}</div>`:''}
+    <div class="proj-zh2">${w.pos||''} ${w.m}</div>
+    <div class="proj-tip">🔊 已发音 · 点击屏幕或按空格 → 下一个</div>
+  </div>`;
+  speak(w.w);
+}
+function projTap(){ projShown?projNav(1):projReveal(); }
+function projNav(d){
+  projIdx+=d;
+  if(projIdx<0) projIdx=0;
+  if(projIdx>=projList.length) projIdx=projList.length-1;
+  projRender();
+}
+function projSpeak(){ if(projList[projIdx]) speak(projList[projIdx].w); }
+function projFull(){
+  if(document.fullscreenElement){ document.exitFullscreen().catch(()=>{}); }
+  else{ document.documentElement.requestFullscreen().catch(()=>{}); }
+}
+document.addEventListener('keydown',e=>{
+  if(!projOpen) return;
+  if(e.code==='Space'||e.code==='Enter'){ e.preventDefault(); projTap(); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); projNav(1); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); projNav(-1); }
+  else if(e.key==='Escape'){ closeProj(); }
+  else if(e.key==='f'||e.key==='F'){ projFull(); }
+});
+
+/* =================== 词库/错题列表 =================== */
+let listMode='library';
+function openList(mode){ listMode=mode; $('listTitle').textContent= mode==='wrong'?'💀 战损复盘':'📖 英雄图鉴'; $('searchInput').value=''; $('wrongPracticeBtn').style.display = mode==='wrong' ? 'inline-flex' : 'none'; go('library'); renderWordList(); }
+function renderWordList(){
+  const q=($('searchInput').value||'').toLowerCase().trim();
+  let arr = listMode==='wrong' ? ALL.filter(w=>save.wrong.includes(w.uid)) : ALL;
+  if(q) arr=arr.filter(w=>w.w.toLowerCase().includes(q)||w.m.includes(q));
+  if(!arr.length){ $('wordList').innerHTML=`<div class="empty"><span class="e">${listMode==='wrong'?'🎉':'🔍'}</span>${listMode==='wrong'?'错题本是空的，继续保持！':'没有找到相关单词'}</div>`; return; }
+  $('wordList').innerHTML=arr.map((w,idx)=>`<div class="word-row" style="flex-wrap:wrap">
+    <span class="u-tag">U${w.u}</span>
+    <div class="info"><div class="w" onclick="toggleMore(${idx})">${w.w} <span style="font-size:16px;color:var(--purple);font-weight:600">${w.ph}</span></div><div class="m">${w.pos} ${w.m}</div></div>
+    <button class="act" onclick="speak('${w.w.replace(/'/g,"\\'")}')">🔊</button>
+    <button class="act ${save.fav.includes(w.uid)?'fav':''}" onclick="toggleFav('${w.uid}')">${save.fav.includes(w.uid)?'★':'☆'}</button>
+    ${(w.ex||w.exam||w.deriv||w.phrase)?`<div class="wd-more" id="more-${idx}" style="width:100%">${detailHTML(w)}</div>`:''}
+  </div>`).join('');
+}
+function toggleFav(uid){ const i=save.fav.indexOf(uid); if(i>=0)save.fav.splice(i,1);else save.fav.push(uid); store(); renderWordList(); toast(i>=0?'已取消收藏':'已收藏 ⭐'); }
+function toggleMore(idx){ const el=document.getElementById('more-'+idx); if(el) el.classList.toggle('open'); }
+
+/* =================== 计时器（极速排位） =================== */
+function stopQTimer(){ if(state.timerId){ clearInterval(state.timerId); state.timerId=null; } }
+function clearAllTimers(){ stopQTimer(); if(state.matchTimerId){ clearInterval(state.matchTimerId); state.matchTimerId=null; } }
+function startQTimer(sec){
+  stopQTimer(); state.qLeft=sec;
+  const fill=$('qTimerFill'), txt=$('qTimerTxt');
+  state.timerId=setInterval(()=>{
+    state.qLeft=Math.max(0,state.qLeft-0.1);
+    if(fill) fill.style.width=(state.qLeft/sec*100)+'%';
+    if(txt) txt.textContent='⏱ '+state.qLeft.toFixed(1);
+    if(state.qLeft<=0){ stopQTimer(); answerTimeout(); }
+  },100);
+}
+function answerTimeout(){
+  const opts=document.querySelector('.options'); if(!opts||opts.dataset.done) return; opts.dataset.done='1';
+  const w=curW; markWrong(w);
+  [...opts.children].forEach((o,idx)=>{ if(window._opts[idx]===w.w) o.classList.add('right'); });
+  $('fb').className='feedback no'; $('fb').textContent='⏱ 超时！正确答案：'+w.w;
+  $('detail').innerHTML=detailHTML(w); updateHUD();
+  $('nw').innerHTML=`<button class="btn btn-primary" onclick="nextQ()">${(state.mode!=='endless'&&state.idx===state.pool.length-1)||state.lives<=0?'查看结果 →':'下一题 →'}</button>`;
+}
+
+/* =================== 成就 =================== */
+const ACHV=[
+  ['first_blood','🩸','初露锋芒','单局拿到一血'],
+  ['penta','👑','五杀连营','单局连击达到 5'],
+  ['legendary','⚡','超神时刻','单局连击达到 8'],
+  ['first_win','🏆','首胜之荣','任意对局三星结算'],
+  ['clear_wrong','🧹','战损清零','把错题本清空'],
+  ['streak7','📅','七日之约','连续签到 7 天'],
+  ['master100','⚔️','百词斩','累计推塔 100 词'],
+  ['rich','💰','金币大户','金币达到 500'],
+  ['daily1','🌅','每日一战','完成一次每日一战'],
+  ['endless10','🌊','守塔十波','无尽守塔打到第 10 波'],
+];
+function unlock(id){
+  if(!save.achv||save.achv.includes(id)) return;
+  save.achv.push(id); store();
+  const a=ACHV.find(x=>x[0]===id);
+  if(a){ toast('🏆 成就达成：'+a[2]); beep('coin'); }
+}
+function openAchv(){ go('achv'); renderAchv(); }
+function renderAchv(){
+  $('achvGrid').innerHTML=ACHV.map(a=>{
+    const on=save.achv.includes(a[0]);
+    return `<div class="achv-card ${on?'':'lock'}"><div class="ai">${on?a[1]:'🔒'}</div><div class="an">${a[2]}</div><div class="ad">${a[3]}</div></div>`;
+  }).join('');
+}
+
+/* =================== 商店 & 皮肤 =================== */
+const SKINS={
+  gold:{name:'王者金',price:0,vars:null},
+  green:{name:'峡谷绿',price:150,vars:{'--bg1':'#081c15','--bg2':'#0d2f24','--bg3':'#14532d','--purple':'#7fc97f','--gold':'#a7e8a0'}},
+  purple:{name:'暗夜紫',price:250,vars:{'--bg1':'#150a24','--bg2':'#22103f','--bg3':'#341763','--purple':'#c4a7e8','--gold':'#d8b4fe'}},
+  rainbow:{name:'🌈 彩虹峡谷（隐藏）',price:0,vars:{'--bg1':'#1a0533','--bg2':'#3b0f4f','--bg3':'#0f3460','--purple':'#ff9ff3','--gold':'#feca57'}},
+};
+function applySkin(){
+  const sk=SKINS[save.skin]||SKINS.gold;
+  const root=document.documentElement;
+  ['--bg1','--bg2','--bg3','--purple','--gold'].forEach(k=>root.style.removeProperty(k));
+  if(sk.vars){ for(const k in sk.vars) root.style.setProperty(k,sk.vars[k]); }
+}
+function openShop(){ go('shop'); renderShop(); }
+function renderShop(){
+  $('shopCoins').textContent=save.coins;
+  let h='<div class="section-title">🎒 道具</div>';
+  h+=shopItem('❤️','复活之心','局内生命耗尽时续命一次（每局限用一颗）',30,'拥有 '+(save.items.revive||0)+' 颗',`buyItem('revive')`);
+  h+=shopItem('🎫','提示卡','拼写模式免费提示一个字母',20,'拥有 '+(save.items.hint||0)+' 张',`buyItem('hint')`);
+  h+='<div class="section-title" style="margin-top:16px">🎨 界面皮肤</div>';
+  for(const key in SKINS){
+    const sk=SKINS[key]; const owned=save.skins.includes(key); const using=save.skin===key;
+    if(key==='rainbow'&&!owned&&!using) continue;
+    h+=`<div class="word-row"><div class="info"><div class="w" style="font-size:20px">${sk.name}</div><div class="m">${using?'使用中':(owned?'已拥有':'售价 '+sk.price+' 金币')}</div></div>${using?'':(owned?`<button class="btn btn-primary" style="padding:9px 16px;font-size:16px" onclick="equipSkin('${key}')">使用</button>`:`<button class="btn btn-gold" style="padding:9px 16px;font-size:16px" onclick="buySkin('${key}')">购买</button>`)}</div>`;
+  }
+  $('shopList').innerHTML=h;
+}
+function shopItem(icon,name,desc,price,own,fn){
+  return `<div class="word-row"><div style="font-size:28px">${icon}</div><div class="info"><div class="w" style="font-size:20px">${name}</div><div class="m">${desc} · ${own}</div></div><button class="btn btn-gold" style="padding:9px 14px;font-size:16px" onclick="${fn}">${price} 💰</button></div>`;
+}
+function buyItem(kind){
+  const price=kind==='revive'?30:20;
+  if(save.coins<price){ toast('金币不足，先去打两局吧'); return; }
+  addCoins(-price); save.items[kind]=(save.items[kind]||0)+1; store(); renderShop(); beep('coin'); toast('购买成功！');
+}
+function buySkin(key){
+  const sk=SKINS[key]; if(!sk||save.skins.includes(key)) return;
+  if(save.coins<sk.price){ toast('金币不足'); return; }
+  addCoins(-sk.price); save.skins.push(key); save.skin=key; store(); applySkin(); renderShop(); toast('已换上皮肤：'+sk.name);
+}
+function equipSkin(key){ if(!save.skins.includes(key)) return; save.skin=key; store(); applySkin(); renderShop(); toast('已切换皮肤'); }
+
+/* =================== 每日一战 =================== */
+function seededShuffle(a,seed){
+  a=[...a]; let t=seed>>>0;
+  const rnd=()=>{ t=(t+0x6D2B79F5)>>>0; let r=Math.imul(t^(t>>>15),1|t); r^=r+Math.imul(r^(r>>>7),61|r); return ((r^(r>>>14))>>>0)/4294967296; };
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function startDaily(){
+  const t=today();
+  if(save.daily.date!==t){ save.daily={date:t,done:false}; store(); }
+  if(save.daily.done){ toast('今日已完成，明天再来挑战'); return; }
+  const seed=[...t].reduce((s,c)=>s+c.charCodeAt(0)*131,7);
+  state.customPool=seededShuffle(ALL,seed).slice(0,10);
+  startGame('daily');
+}
+applySkin();
+
+/* =================== 我的战绩 =================== */
+function openStats(){ go('stats'); renderStats(); }
+function renderStats(){
+  const names={quiz:'🗡️ 排位速答',spell:'🔮 技能连招',listen:'👂 峡谷之声',flip:'🛡️ 铭文装配',match:'⚡ 5v5 会战',speed:'⏱️ 极速排位',endless:'🌊 无尽守塔',daily:'🌅 每日一战',level:'🗺️ 闯关地图',pk:'👥 双人对战',cloze:'📝 例句完形',reverse:'🔄 反向速答',dict:'✍️ 听写挑战'};
+  let h='<div class="section-title">🏅 各模式最高分</div>';
+  for(const k in names){ h+=`<div class="word-row"><div class="info"><div class="w" style="font-size:19px">${names[k]}</div></div><div style="font-weight:900;color:var(--gold);font-size:20px">${save.best[k]||'—'}</div></div>`; }
+  h+=`<div class="word-row"><div class="info"><div class="w" style="font-size:19px">🌊 无尽最佳波次</div></div><div style="font-weight:900;color:var(--gold);font-size:20px">${save.endlessBest||0} 波</div></div>`;
+  h+='<div class="section-title" style="margin-top:14px">🗺️ 各单元推塔进度</div>';
+  for(const u of Object.keys(UNITS)){
+    const ws=ALL.filter(w=>w.u===Number(u)); const done=ws.filter(w=>save.mastered.includes(w.uid)).length;
+    const pct=ws.length?Math.round(done/ws.length*100):0;
+    h+=`<div class="panel" style="margin-bottom:10px;padding:13px 15px"><div style="display:flex;justify-content:space-between;font-weight:800"><span>Unit ${u} ${UNITS[u].cn}</span><span>${done}/${ws.length}</span></div><div class="progress-track" style="margin:9px 0 0"><div class="progress-fill" style="width:${pct}%"></div></div></div>`;
+  }
+  const acc=save.answeredTotal?Math.round(save.correctTotal/save.answeredTotal*100):0;
+  h+=`<div class="section-title" style="margin-top:14px">📈 总战绩</div><div class="result-stats" style="margin:0"><div class="rs"><div class="v">${save.correctTotal}</div><div class="k">累计答对</div></div><div class="rs"><div class="v">${save.answeredTotal||0}</div><div class="k">累计答题</div></div><div class="rs"><div class="v">${acc}%</div><div class="k">总正确率</div></div></div>`;
+  $('statsList').innerHTML=h;
+}
+
+/* =================== 闯关地图 =================== */
+function allLevels(){
+  const seq=[];
+  for(const u of Object.keys(UNITS)){
+    const ws=ALL.filter(w=>w.u===Number(u));
+    for(let i=0;i<ws.length;i+=10){ seq.push({id:u+'-'+(i/10+1), u:Number(u), n:i/10+1, words:ws.slice(i,i+10)}); }
+  }
+  return seq;
+}
+function levelUnlocked(seq,idx){ return idx===0 || (save.levels[seq[idx-1].id]||0)>=1; }
+function openLevels(){ go('levels'); renderLevels(); }
+function renderLevels(){
+  const seq=allLevels(); let h=''; let curUnit=null;
+  seq.forEach((lv,idx)=>{
+    if(lv.u!==curUnit){ curUnit=lv.u; h+=`<div class="section-title" style="margin-top:12px">Unit ${lv.u} · ${UNITS[lv.u].cn}</div>`; }
+    const st=save.levels[lv.id]||0; const un=levelUnlocked(seq,idx);
+    h+=`<div class="word-row" style="cursor:pointer" onclick="startLevel(${idx})"><div class="info"><div class="w" style="font-size:20px">第 ${lv.n} 关</div><div class="m">${lv.words.length} 个词</div></div><div style="font-size:19px">${un?('⭐'.repeat(st)||'未通关'):'🔒'}</div></div>`;
+  });
+  $('levelList').innerHTML=h;
+}
+function startLevel(idx){
+  const seq=allLevels(); const lv=seq[idx];
+  if(!lv) return;
+  if(!levelUnlocked(seq,idx)){ toast('先通关上一关才能解锁'); return; }
+  state.customPool=lv.words; state.levelId=lv.id;
+  startGame('level');
+}
+
+/* =================== 例句完形 =================== */
+function clozeBlank(w){
+  if(!w.ex) return null;
+  const ex=w.ex, lw=ex.toLowerCase(), word=w.w.toLowerCase();
+  const i=lw.indexOf(word);
+  if(i>=0) return ex.slice(0,i)+'______'+ex.slice(i+w.w.length);
+  const stem=word.replace(/[^a-z]/g,'').replace(/(ing|e|y)$/,'');
+  if(stem.length>=3){
+    try{
+      const re=new RegExp('\\b'+stem+'[a-z]*','i');
+      if(re.test(ex)) return ex.replace(re,'______');
+    }catch(e){}
+  }
+  return null;
+}
+function renderCloze(w,body){
+  curW=w;
+  const blank=clozeBlank(w);
+  const opts=shuffle([w.w,...pickDistractors(w,3)]);
+  body.innerHTML=`<div class="quiz-card">
+    <div class="q-badge">⚔ 推塔进度 ${state.idx+1}/${state.pool.length}</div>
+    <div class="q-pos">${w.pos}</div>
+    <div style="font-size:24px;line-height:1.65;margin-top:14px;text-align:left">${blank}</div>
+    <div class="q-hint" style="text-align:left">${w.exCn||''}</div>
+  </div>
+  <div class="options">${opts.map((o,i)=>`<div class="opt" onclick="answerQuiz(this,${i})"><span class="idx">${'ABCD'[i]}</span><span>${o}</span></div>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="detail"></div><div class="next-wrap" id="nw"></div>`;
+  window._opts=opts;
+}
+
+/* =================== 反向速答（英→中） =================== */
+function renderReverse(w,body){
+  curW=w;
+  const seen=new Set([w.m]); const distract=[];
+  for(const ws of pickDistractors(w,8)){
+    const dw=ALL.find(a=>a.w===ws);
+    if(dw&&!seen.has(dw.m)){ seen.add(dw.m); distract.push(dw); if(distract.length===3) break; }
+  }
+  const opts=shuffle([w,...distract]);
+  window._opts=opts.map(x=>x.m);
+  body.innerHTML=`<div class="quiz-card">
+    <div class="q-badge">⚔ 推塔进度 ${state.idx+1}/${state.pool.length}</div>
+    <div class="q-word">${w.w}</div>
+    <div class="q-phonetic">${w.ph}</div>
+    <button class="speak-btn" onclick="speak('${w.w.replace(/'/g,"\\'")}')">🔊</button>
+    <div class="q-hint">选出正确的中文释义</div>
+  </div>
+  <div class="options">${opts.map((o,i)=>`<div class="opt" onclick="answerReverse(this,${i})"><span class="idx">${'ABCD'[i]}</span><span>${o.m}</span></div>`).join('')}</div>
+  <div class="feedback" id="fb"></div><div id="detail"></div><div class="next-wrap" id="nw"></div>`;
+}
+function answerReverse(el,i){
+  if(el.parentElement.dataset.done)return; el.parentElement.dataset.done='1';
+  const w=curW, chosen=window._opts[i]; const ok=chosen===w.m;
+  if(ok){ el.classList.add('right'); markRight(w); $('fb').className='feedback ok'; $('fb').textContent='✅ 正确！+金币'; }
+  else{ el.classList.add('wrong'); markWrong(w); [...el.parentElement.children].forEach((o,idx)=>{if(window._opts[idx]===w.m)o.classList.add('right');}); $('fb').className='feedback no'; $('fb').textContent='❌ 正确答案：'+w.m; }
+  $('detail').innerHTML=detailHTML(w); updateHUD();
+  $('nw').innerHTML=`<button class="btn btn-primary" onclick="nextQ()">${state.idx===state.pool.length-1||state.lives<=0?'查看结果 →':'下一题 →'}</button>`;
+}
+
+/* =================== 听写挑战 =================== */
+function renderDict(w,body){
+  curW=w;
+  body.innerHTML=`<div class="quiz-card">
+    <div class="q-badge">⚔ 推塔进度 ${state.idx+1}/${state.pool.length}</div>
+    <div class="listen-orb" onclick="speak(curW.w)">🔊</div>
+    <div class="q-hint">听发音，把单词打出来</div>
+    <div class="q-word" style="font-size:22px;color:var(--sub);margin-top:10px">${w.pos} ${w.m}</div>
+    <input id="dictInput" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="在这里输入单词…" style="margin-top:16px;width:100%;border:2px solid var(--line);border-radius:13px;padding:14px 15px;font-size:22px;font-family:inherit;outline:none;background:rgba(13,22,42,.92);color:var(--ink);text-align:center" onkeydown="if(event.key==='Enter')submitDict()">
+    <div class="feedback" id="fb"></div>
+  </div>
+  <div id="detail"></div>
+  <div class="tool-row"><button class="btn btn-gold" style="flex:1" onclick="submitDict()">提交 ✓</button></div>
+  <div class="next-wrap" id="nw"></div>`;
+  setTimeout(()=>speak(w.w),250);
+}
+function submitDict(){
+  const inp=$('dictInput'); if(!inp||inp.disabled) return;
+  const w=curW; const ans=(inp.value||'').trim().toLowerCase(); const fb=$('fb');
+  inp.disabled=true;
+  if(ans===w.w.toLowerCase()){ markRight(w); fb.className='feedback ok'; fb.textContent='✅ 拼写正确！'; inp.style.borderColor='var(--green)'; }
+  else{ markWrong(w); fb.className='feedback no'; fb.textContent='❌ 正确拼写：'+w.w; inp.style.borderColor='var(--red)'; speak(w.w); }
+  $('detail').innerHTML=detailHTML(w); updateHUD();
+  document.querySelector('.tool-row').innerHTML=`<button class="btn btn-primary" style="width:100%" onclick="nextQ()">${state.idx===state.pool.length-1||state.lives<=0?'查看结果 →':'下一题 →'}</button>`;
+}
+
+/* =================== 自定义词表 =================== */
+function rebuildCustom(){
+  for(let i=ALL.length-1;i>=0;i--){ if(String(ALL[i].uid).indexOf('c-')===0) ALL.splice(i,1); }
+  if(!UNITS[7]) UNITS[7]={name:'Custom Words',cn:'自定义词表',icon:'✏️',words:[]};
+  (save.custom||[]).forEach((c,i)=>{ ALL.push({uid:'c-'+i, u:7, w:c.w, ph:'', pos:'', m:c.m, deriv:'', exam:'', ex:'', exCn:'', phrase:'', note:''}); });
+}
+function openCustom(){ go('custom'); renderCustom(); }
+function renderCustom(){
+  $('customCount').textContent=(save.custom||[]).length;
+  $('customList').innerHTML=(save.custom||[]).length? save.custom.map(c=>`<div class="word-row"><div class="info"><div class="w" style="font-size:20px">${c.w}</div><div class="m">${c.m}</div></div></div>`).join('') : '<div class="empty"><span class="e">✏️</span>还没有自定义单词</div>';
+}
+function importCustom(){
+  const text=($('customInput').value||'').trim();
+  if(!text){ toast('先粘贴词表再导入'); return; }
+  const map=new Map();
+  (save.custom||[]).forEach(c=>map.set(c.w.toLowerCase(),c));
+  let added=0, skipped=0;
+  text.split(/\n+/).forEach(line=>{
+    const m=line.trim().match(/^(.+?)\s*(?:=|＝|\t|：|:| - )\s*(.+)$/);
+    if(!m){ if(line.trim()) skipped++; return; }
+    const w=m[1].trim(), mean=m[2].trim();
+    if(!w||!mean){ skipped++; return; }
+    if(!map.has(w.toLowerCase())) added++;
+    map.set(w.toLowerCase(),{w, m:mean});
+  });
+  save.custom=[...map.values()]; store(); rebuildCustom();
+  state.units.add(7);
+  renderCustom(); renderHome();
+  toast('导入完成：新增 '+added+' 词，跳过 '+skipped+' 行 · 自定义共 '+save.custom.length+' 词');
+}
+function clearCustom(){
+  if(!confirm('确定清空全部自定义单词吗？')) return;
+  save.custom=[]; store(); rebuildCustom(); renderCustom(); renderHome(); toast('已清空自定义词表');
+}
+
+/* =================== 彩蛋 =================== */
+let _egg={key:'',n:0,t:0};
+function eggTap(key){
+  const now=Date.now();
+  if(_egg.key!==key||now-_egg.t>1600){ _egg={key:key,n:0,t:now}; }
+  _egg.n++; _egg.t=now;
+  if(key==='logo'&&_egg.n>=5){
+    _egg.n=0;
+    if(!save.eggs.logo){ save.eggs.logo=1; save.coins+=66; store(); confetti(); toast('🎉 彩蛋触发：全军出击！+66 金币'); }
+    else toast('🎉 这个彩蛋你已经领过了');
+  }
+  if(key==='rank'&&_egg.n>=7){
+    _egg.n=0;
+    if(!save.skins.includes('rainbow')){ save.skins.push('rainbow'); store(); confetti(); toast('🌈 彩蛋：隐藏皮肤「彩虹峡谷」已解锁，去商店换上！'); }
+    else toast('🌈 彩虹皮肤已经在你的商店里了');
+  }
+}
+rebuildCustom();
+if(save.custom&&save.custom.length) state.units.add(7);
+
+/* 启动发音权限（首次交互） */
+document.addEventListener('click',()=>{ if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume(); },{once:true});
+</script>
+</body>
+</html>
