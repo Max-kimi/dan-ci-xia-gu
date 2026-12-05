@@ -971,7 +971,7 @@ function pickMatch(el){
   if(a.dataset.i===b.dataset.i){
     const w=state.pool[Number(a.dataset.i)]; a.classList.add('gone'); b.classList.add('gone'); a.classList.remove('sel');
     matchState.sel=null; matchState.done++; markRight(w); beep('coin'); $('fb').className='feedback ok'; $('fb').textContent='✅ 配对成功！';
-    if(matchState.done===state.pool.length){ state.answered=state.correctCount; if(state.matchTimerId){ clearInterval(state.matchTimerId); state.matchTimerId=null; } if(state.matchLeft>0){ addCoins(state.matchLeft); toast('⏱ 剩余 '+state.matchLeft+' 秒，时间奖励 +'+state.matchLeft+' 金币'); } setTimeout(finish,500); }
+    if(matchState.done===state.pool.length){ if(state.matchTimerId){ clearInterval(state.matchTimerId); state.matchTimerId=null; } if(state.matchLeft>0){ addCoins(state.matchLeft); toast('⏱ 剩余 '+state.matchLeft+' 秒，时间奖励 +'+state.matchLeft+' 金币'); } setTimeout(finish,500); }
   } else {
     a.classList.add('bad'); b.classList.add('bad'); const w=state.pool[Number(b.dataset.i)];
     markWrong(w); $('fb').className='feedback no'; $('fb').textContent='❌ 再想想～';
@@ -1256,7 +1256,7 @@ function clozeBlank(w){
   if(!w.ex) return null;
   const ex=w.ex, lw=ex.toLowerCase(), word=w.w.toLowerCase();
   const i=lw.indexOf(word);
-  if(i>=0) return ex.slice(0,i)+'______'+ex.slice(i+w.w.length);
+  if(i>=0){ let j=i+w.w.length; while(j<ex.length&&/[a-z]/i.test(ex[j])) j++; return ex.slice(0,i)+'______'+ex.slice(j); }
   const stem=word.replace(/[^a-z]/g,'').replace(/(ing|e|y)$/,'');
   if(stem.length>=3){
     try{
@@ -1368,7 +1368,12 @@ function importCustom(){
 }
 function clearCustom(){
   if(!confirm('确定清空全部自定义单词吗？')) return;
-  save.custom=[]; store(); rebuildCustom(); renderCustom(); renderHome(); toast('已清空自定义词表');
+  save.custom=[];
+  save.mastered=save.mastered.filter(u=>String(u).indexOf('c-')!==0);
+  save.wrong=save.wrong.filter(u=>String(u).indexOf('c-')!==0);
+  Object.keys(save.okCount).forEach(k=>{ if(k.indexOf('c-')===0) delete save.okCount[k]; });
+  Object.keys(save.leitner).forEach(k=>{ if(k.indexOf('c-')===0) delete save.leitner[k]; });
+  store(); rebuildCustom(); renderCustom(); renderHome(); toast('已清空自定义词表');
 }
 
 /* =================== 彩蛋 =================== */
